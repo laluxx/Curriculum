@@ -1,17 +1,19 @@
 ---
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
-const links = [['Monad', 'monad'], ['Obsidian', 'obsidian'], ['Glemax', 'glemax'], ['Architecture', 'architecture'], ['Languages', 'languages'], ['Curriculum', 'curriculum']];
+import { sections } from '../data/sections.js';
+const links = sections.filter(({ aside }) => !aside).map(({ name, id }) => [name, id]);
 ---
 <header>
   <a class="name" href={base}>Lorenzo Addamo</a>
   <nav aria-label="Sections">
-    <button type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <button type="button" class="find" data-palette aria-label="Search and commands" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="M12.8 12.8 17 17" /></svg><kbd data-mod>Ctrl</kbd><kbd>K</kbd></button>
+    <button type="button" class="menu" aria-expanded="false" aria-controls="menu">Menu</button>
     <ul id="menu">{links.map(([name, id]) => <li><a href={`${base}#${id}`}>{name}</a></li>)}</ul>
   </nav>
 </header>
 <script>
   const header = document.querySelector('header');
-  const button = header.querySelector('button');
+  const button = header.querySelector('.menu');
   const set = (open) => { button.setAttribute('aria-expanded', open); header.classList.toggle('open', open); };
   button.addEventListener('click', () => set(button.getAttribute('aria-expanded') !== 'true'));
   header.querySelector('ul').addEventListener('click', () => set(false));
@@ -27,16 +29,24 @@ const links = [['Monad', 'monad'], ['Obsidian', 'obsidian'], ['Glemax', 'glemax'
   for (const id of links.keys()) { const section = document.getElementById(id); if (section) watcher.observe(section); }
 </script>
 <style>
-  header { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 2rem; padding: .6rem var(--gutter); background: linear-gradient(rgb(11 12 13 / .92), rgb(11 12 13 / .72) 60%, transparent); }
+  header { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 2rem; padding: .6rem var(--gutter); background: linear-gradient(rgb(0 0 0 / .92), rgb(0 0 0 / .7) 60%, transparent); }
   a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
   .name { font: 1.3rem var(--display); }
+  nav { display: flex; flex-direction: row-reverse; align-items: center; gap: clamp(1rem, 2.2vw, 2rem); }
+  .find { display: inline-flex; align-items: center; gap: .35rem; min-width: 2.75rem; min-height: 2.75rem; justify-content: center; color: #c5c6c1; }
+  .find:hover { color: var(--paper); }
+  .find kbd { padding: .05em .45em; border: 1px solid #4a4a4a; border-radius: 5px; font: .8rem/1.5 var(--text); }
+  .find svg { margin-right: .25rem; }
   ul { display: flex; gap: clamp(1rem, 2.2vw, 2rem); font-size: .97rem; }
   li a { color: #c5c6c1; }
   li a:hover, li a[aria-current] { color: var(--paper); }
   li a[aria-current] { text-decoration: underline; text-decoration-color: currentColor; }
-  button { display: none; min-height: 2.75rem; padding: 0 .25rem; }
+  .menu { display: none; min-height: 2.75rem; padding: 0 .25rem; }
   @media (max-width: 56rem) {
-    button { display: block; }
+    .menu { display: block; }
+    nav { flex-direction: row; }
+    .find kbd { display: none; }
+    .find svg { margin: 0; }
     ul { display: none; position: absolute; inset: 100% 0 auto; flex-direction: column; gap: 0; padding: .5rem var(--gutter) 1.5rem; background: var(--night); border-bottom: 1px solid var(--line); font-size: 1.2rem; }
     li a { width: 100%; min-height: 3rem; }
     .open { background: var(--night); }

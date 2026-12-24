@@ -1,0 +1,65 @@
+---
+// Command palette and shortcuts. The index is written while building; no service is asked.
+import { documents, profile, museum } from '../data/profile.js';
+import { work } from '../data/work.js';
+import { languages } from '../data/languages.js';
+import { exhibits } from '../data/monad.js';
+import { surfaces } from '../data/sound.js';
+import { sections } from '../data/sections.js';
+import { shortcuts } from '../data/shortcuts.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const entries = [
+  ...sections.map(({ name, id, key, words }) => ({ name, kind: 'Go to', url: `${base}#${id}`, keys: `g ${key}`, words })),
+  ...documents.flatMap(({ file, page, label }) => [
+    { name: `Download ${label.toLowerCase()}`, kind: 'PDF', url: base + file, download: true, words: 'cv resume pdf print save' },
+    { name: `Read ${label.toLowerCase()}`, kind: 'Page', url: base + page, words: 'cv resume print paper' },
+  ]),
+  { name: 'Enter the museum', kind: 'Obsidian', act: 'museum', words: 'webgl 3d demo walk engine' },
+  { name: 'Open the museum in its own page', kind: 'Obsidian', url: museum.url, words: 'webgl 3d demo engine' },
+  { name: 'Switch Monad’s notation', kind: 'Monad', act: 'notation', words: 'parentheses indentation syntax' },
+  ...exhibits.map(({ id, name, title }) => ({ name: title, kind: 'Monad', act: 'exhibit', value: id, words: name })),
+  ...surfaces.map(({ name }, index) => ({ name: `Strike ${name.toLowerCase()}`, kind: 'Sound', act: 'strike', value: index, keys: String(index + 1), words: 'audio material footstep play' })),
+  { name: 'Copy the link to this section', kind: 'Page', act: 'copy', keys: 'y', words: 'share url address' },
+  { name: 'Keyboard shortcuts', kind: 'Help', act: 'help', keys: '?', words: 'keys keybindings' },
+  { name: 'GitHub profile', kind: 'Link', url: profile.github, words: 'contact code' },
+  ...work.map(({ name, url, text, kind }) => ({ name, kind: 'Code', url, words: `${text} ${kind}` })),
+  ...[...languages.main, ...languages.used].filter(({ url }) => url).map(({ name, where, url }) => ({ name, kind: 'Language', url, words: where })),
+];
+---
+<dialog id="palette" aria-label="Search and commands">
+  <input type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" aria-label="Search the site or run a command" placeholder="Search or run a command" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" />
+  <ul id="palette-list" role="listbox" aria-label="Results"></ul>
+  <p class="none" hidden>Nothing here goes by that name.</p>
+</dialog>
+<dialog id="shortcuts" aria-labelledby="shortcuts-title">
+  <h2 id="shortcuts-title">Keyboard</h2>
+  <dl>{shortcuts.map(([keys, what]) => <div><dt>{keys.map((key) => <kbd data-mod={key === 'Ctrl' ? '' : undefined}>{key}</kbd>)}</dt><dd>{what}</dd></div>)}</dl>
+  <form method="dialog"><button class="button quiet">Close</button></form>
+</dialog>
+<div id="said" role="status"></div>
+<script type="application/json" id="palette-data" set:html={JSON.stringify({ entries, sections }).replace(/</g, '\\u003c')} />
+<script>import '../scripts/keys.js';</script>
+<style is:global>
+  dialog { color: var(--paper); background: #000; border: 1px solid #3a3a3a; border-radius: 14px; padding: 0; box-shadow: 0 0 0 100vmax rgb(0 0 0 / .62); }
+  dialog::backdrop { background: none; }
+  #palette { width: min(42rem, calc(100vw - 2rem)); margin: 13svh auto auto; overflow: hidden; }
+  #palette input { width: 100%; padding: 1.15rem 1.4rem; border: 0; border-bottom: 1px solid #2c2c2c; outline: 0; background: none; color: inherit; font: 1.25rem var(--text); }
+  #palette input::placeholder { color: #8d8e8a; opacity: 1; }
+  #palette ul { max-height: min(26rem, 56svh); overflow-y: auto; padding: .5rem; scrollbar-width: thin; scrollbar-color: #444 #000; }
+  #palette li { display: grid; grid-template-columns: 1fr auto auto; gap: 1rem; align-items: center; min-height: 2.75rem; padding: .3rem .9rem; border-radius: 8px; cursor: pointer; }
+  #palette li[aria-selected='true'] { background: #202020; }
+  #palette li b { font-weight: 400; }
+  #palette li mark { background: none; color: inherit; font-weight: 700; }
+  #palette li span { color: var(--ash); font-size: .95rem; }
+  #palette .none { padding: 1.4rem; color: var(--ash); }
+  #palette kbd, #shortcuts kbd { display: inline-block; min-width: 1.7em; padding: .1em .45em; border: 1px solid #4a4a4a; border-radius: 5px; font: .85rem/1.5 var(--text); text-align: center; color: #d5d6d1; }
+  #palette kbd + kbd, #shortcuts kbd + kbd { margin-left: .3em; }
+  #shortcuts { width: min(36rem, calc(100vw - 2rem)); max-height: calc(100svh - 3rem); margin: auto; padding: 1.8rem 2rem 2rem; }
+  #shortcuts h2 { font-size: 2.4rem; }
+  #shortcuts dl { margin: 1.2rem 0 1.6rem; }
+  #shortcuts dl div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; align-items: center; min-height: 2.5rem; border-top: 1px solid #242424; }
+  #said { position: fixed; z-index: 30; left: 50%; bottom: 2rem; translate: -50% 1rem; padding: .7rem 1.3rem; border-radius: 99px; background: var(--paper); color: #000; opacity: 0; transition: opacity .25s, translate .35s var(--ease); pointer-events: none; }
+  #said:empty { display: none; }
+  #said.on { opacity: 1; translate: -50% 0; }
+  @media (max-width: 40rem) { #palette { margin-top: 1rem; } #palette li kbd { display: none; } #palette input { font-size: 1.1rem; } }
+</style>
