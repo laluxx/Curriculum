@@ -7,7 +7,7 @@ Subsets, converted to WOFF2, in `src/fonts/`.
 | Font | Files | Licence |
 | --- | --- | --- |
 | Computer Modern, from [KaTeX](https://github.com/KaTeX/KaTeX) | `cm-*` | MIT |
-| [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) | `hanken` | SIL Open Font License 1.1 |
+| [Hanken Grotesk](https://github.com/marcologous/hanken-grotesk) | `hanken`, `hanken-*` | SIL Open Font License 1.1 |
 | [JuliaMono](https://github.com/cormullion/juliamono) | `julia-*` | SIL Open Font License 1.1 |
 
 ## Logos

@@ -3,12 +3,15 @@
 import Base from '../../layouts/Base.astro';
 import { profile, documents } from '../../data/profile.js';
 import { summary, projects, languages } from '../../data/cv.js';
-import { work, contributions } from '../../data/work.js';
+import { groups, contributions } from '../../data/work.js';
 const { short = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const document = documents[short ? 1 : 0];
 const other = documents[short ? 0 : 1];
-const shown = short ? work.slice(0, 4) : work;
+const shown = groups.map(({ title, items }) => ({ title, items: items.filter((item) => !short || item.short) })).filter(({ items }) => items.length);
+// Names that have a logo carry it; the rest stay words.
+const logos = { C: 'c', Monad: 'monad', GLSL: 'opengl', 'Emacs Lisp': 'emacs', Python: 'python', 'C++': 'cplusplus', Rust: 'rust', Zig: 'zig', Haskell: 'haskell', 'x86-64 assembly': 'assembly', Bash: 'bash', JavaScript: 'javascript', Lua: 'lua', Scheme: 'scheme', Clojure: 'clojure', OCaml: 'ocaml', Erlang: 'erlang', Ruby: 'ruby', Gleam: 'gleam', 'Common Lisp': 'commonlisp', Raku: 'raku' };
+const logo = (name) => logos[name] && `${base}logos/${logos[name]}.svg`;
 const plain = (url) => url.replace('https://', '').replace(/\/$/, '');
 ---
 <Base class="paper" title={`${profile.name}, ${document.label.toLowerCase()}`} description={`${document.label} of ${profile.name}, ready to print.`}>
@@ -36,12 +39,14 @@ const plain = (url) => url.replace('https://', '').replace(/\/$/, '');
 
     <section>
       <h2>Languages and tools</h2>
-      <dl>{languages.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
+      <dl>{languages.map(([name, text]) => <div><dt>{name}</dt><dd class="named">{text.split(', ').some(logo) ? text.split(', ').map((item) => <span>{logo(item) && <img src={logo(item)} alt="" />}{item}</span>) : text}</dd></div>)}</dl>
     </section>
 
     <section>
-      <h2>{short ? 'Selected other work' : 'Other work'}</h2>
-      <dl>{shown.map(({ name, text, kind, year, url }) => <div><dt><a href={url}>{name}</a></dt><dd>{text}. <i>{kind}, {year}</i></dd></div>)}</dl>
+      <h2>Selected projects</h2>
+      {short
+        ? <dl>{shown.flatMap(({ items }) => items).map(({ name, text, kind, year, url }) => <div><dt><a href={url}>{name}</a></dt><dd>{text}. <i>{kind}, {year}</i></dd></div>)}</dl>
+        : <div class="groups">{shown.map(({ title, items }) => <div class:list={{ all: items.length > 4 }}><h3>{title}</h3><ul>{items.map(({ name, text, logo: file, kind, year, url }) => <li><img src={`${base}logos/${file}.svg`} alt={kind} /><a href={url}>{name}</a> {text} <i>{year}</i></li>)}</ul></div>)}</div>}
     </section>
 
     <section>
@@ -85,10 +90,21 @@ const plain = (url) => url.replace('https://', '').replace(/\/$/, '');
   .paper dd i, .paper .plain i { color: #55575a; font-style: normal; }
   .paper .plain { margin-top: 2.4mm; }
   .paper .plain li { padding: .45mm 0; }
+  .paper .named span { display: inline-flex; align-items: center; gap: 1.1mm; margin-right: 3.6mm; white-space: nowrap; }
+  .paper .named img, .paper .groups img { width: 3.2mm; height: 3.2mm; object-fit: contain; }
+  .paper .groups { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 8mm; margin-top: 2.4mm; font-size: .95em; }
+  .paper .groups .all { grid-column: 1 / -1; }
+  .paper .groups .all ul { columns: 2; column-gap: 8mm; }
+  .paper .groups ul { list-style: none; margin-top: .8mm; }
+  .paper .groups li { position: relative; padding: .4mm 0 .4mm 5mm; break-inside: avoid; }
+  .paper .groups li img { position: absolute; left: 0; top: 1.1mm; }
+  .paper .groups li a { font-weight: 650; text-decoration: none; }
+  .paper .groups i { color: #55575a; font-style: normal; }
   .paper section > p { margin-top: 2.4mm; }
-  .paper .short { font-size: 9.2pt; line-height: 1.35; }
+  .paper .short { font-size: 9.1pt; line-height: 1.31; }
+  .paper .short .named span { margin-right: 2.6mm; }
   .paper .short .summary { margin-top: 3.6mm; font-size: 9.7pt; }
-  .paper .short section { margin-top: 3.6mm; }
+  .paper .short section { margin-top: 3mm; }
   .paper .short article { margin-top: 2mm; }
   @media screen and (max-width: 48rem) {
     .paper body { font-size: 1rem; }
@@ -98,6 +114,10 @@ const plain = (url) => url.replace('https://', '').replace(/\/$/, '');
     .paper article { grid-template-columns: 1fr; }
     .paper .side { text-align: left; font-size: .95rem; }
     .paper dl div { grid-template-columns: 1fr; padding: .4rem 0; }
+    .paper .groups { grid-template-columns: 1fr; }
+    .paper .groups .all ul { columns: 1; }
+    .paper .groups li { padding: .45rem 0 .45rem 1.6rem; }
+    .paper .groups li img { top: .75rem; }
     .paper .plain li { overflow-wrap: anywhere; padding: .4rem 0; }
   }
   @media print {

@@ -27,16 +27,16 @@ const contact = [city && safe(city), phone && safe(phone), email && `<a href="ma
 const html = `<!doctype html><html lang="en"><meta charset="utf-8"><title>${safe(profile.name)} - ${safe(me.title)}</title>
 <meta name="author" content="${safe(profile.name)}"><style>
 ${faces}
-@page { size: A4; margin: 14mm 17mm 13mm; }
+@page { size: A4; margin: 12mm 17mm 11mm; }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-body { font: 400 9.8pt/1.42 Hanken, Arial, sans-serif; color: #141414; font-variant-ligatures: none; }
+body { font: 400 9.7pt/1.38 Hanken, Arial, sans-serif; color: #141414; font-variant-ligatures: none; }
 a { color: inherit; text-decoration: none; }
 h1 { font-size: 25pt; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
 .title { margin-top: .6mm; font-size: 12.5pt; color: #444; }
 .contact { margin-top: 2mm; }
-section { margin-top: 4.6mm; }
+section { margin-top: 4mm; }
 h2 { padding-bottom: .8mm; margin-bottom: 1.8mm; border-bottom: .25mm solid #141414; font-size: 11.5pt; font-weight: 700; break-after: avoid; }
-article { margin-top: 2.7mm; break-inside: avoid; }
+article { margin-top: 2.2mm; break-inside: avoid; }
 article:first-of-type { margin-top: 0; }
 h3 { font-size: 10.6pt; font-weight: 700; }
 .where { color: #4a4a4a; }

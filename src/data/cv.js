@@ -24,7 +24,7 @@ export const projects = [
   {
     name: 'Glemax', what: 'Programmable editor in the tradition of Emacs', kind: 'C, Monad', since: 2025, url: 'https://github.com/laluxx/glemax',
     points: [
-      { short: true, text: 'Wrote the core in C: a UTF-8 rope, windows and frames, undo, text properties, keymaps, minibuffer and incremental Tree-sitter highlighting.' },
+      { short: true, text: 'Wrote the core in C: a UTF-8 rope grown from my library rope.h, windows and frames, undo, text properties, keymaps, minibuffer and incremental Tree-sitter highlighting.' },
       { short: true, text: 'Replaced Guile with one persistent Monad image that evaluates commands, configuration and libraries. Obsidian draws every frame.' },
       { text: 'Compares its behaviour with GNU Emacs through differential tests.' },
     ],
@@ -71,15 +71,19 @@ export const applying = {
     {
       title: 'Glemax: programmable text editor', url: 'https://github.com/laluxx/glemax', when: 'November 2025 – present',
       points: [
-        'Wrote the editor core in C: UTF-8 rope, windows, undo, key maps and incremental syntax highlighting with Tree-sitter.',
-        'Check behaviour against GNU Emacs with differential tests.',
+        'Wrote the editor core in C: text storage grown from rope.h, windows, undo, key maps, Tree-sitter highlighting, and differential tests against GNU Emacs.',
+      ],
+    },
+    {
+      title: 'rope.h: text structure for editors in one C header', url: 'https://github.com/laluxx/rope', when: 'November 2025 – present',
+      points: [
+        'Wrote a UTF-8 rope on a red-black tree with 50 tests; used in Obsidian and the basis of Glemax.',
       ],
     },
     {
       title: 'XOS: declarative Linux system', url: 'https://github.com/laluxx/xos', when: '2026 – present',
       points: [
-        'Declared packages, services and six inheriting editions as typed Monad values, built into bootable images on a pinned NixOS base.',
-        'Test offline UEFI installation, first boot and rollback in virtual machines.',
+        'Declared packages, services and six inheriting editions as typed Monad values, built on NixOS and tested by installing in virtual machines.',
       ],
     },
   ],
