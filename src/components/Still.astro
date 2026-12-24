@@ -1,0 +1,8 @@
+---
+// A still picture of a sculpture, shown only where the 3D stage cannot run.
+const { of } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const sizes = { monad: [458, 679], obsidian: [377, 701], glemax: [688, 588] };
+const [width, height] = sizes[of];
+---
+<img class="still" src={`${base}img/still-${of}.webp`} alt="" width={width} height={height} loading="lazy" decoding="async" />
