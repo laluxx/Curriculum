@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 import { exhibits, notations } from '../src/data/monad.js';
 import { languages } from '../src/data/languages.js';
 import { documents, museum } from '../src/data/profile.js';
+import editions from '../src/data/editions.json' with { type: 'json' };
 import { surfaces } from '../src/data/sound.js';
 
 const pages = ['', 'cv/', 'cv/one-page/', '404.html'];
@@ -131,6 +132,15 @@ test('the diagram answers to pointer and keyboard', async ({ page }) => {
   await expect(detail.getByRole('listitem')).toHaveCount(5);
   await detail.getByRole('button').last().click();
   await expect(detail.locator('.now')).toContainText('render plan');
+});
+
+test('each XOS edition lights the packages it declares and inherits', async ({ page }) => {
+  await page.goto('');
+  const lit = () => page.locator('#xos .field li').evaluateAll((items) => items.filter((item) => getComputedStyle(item).getPropertyValue('--lit').trim() === '1').map((item) => item.dataset.package).sort());
+  for (const { name, packages } of editions) {
+    await page.locator('#xos').getByRole('radio', { name: new RegExp(`^${name}`) }).check();
+    expect(await lit()).toEqual([...packages].sort());
+  }
 });
 
 test('the language wall has a logo and a link for each language', async ({ page }) => {

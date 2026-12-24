@@ -8,16 +8,17 @@ import Sound from '../components/Sound.astro';
 import Palette from '../components/Palette.astro';
 import Glemax from '../components/Glemax.astro';
 import Architecture from '../components/Architecture.astro';
+import Xos from '../components/Xos.astro';
 import Languages from '../components/Languages.astro';
 import Work from '../components/Work.astro';
 import Curriculum from '../components/Curriculum.astro';
 ---
-<Base title="Lorenzo Addamo, systems programmer and language designer" description="Interactive curriculum of Lorenzo Addamo: the Monad programming language, the Obsidian engine and the Glemax editor.">
+<Base title="Lorenzo Addamo, systems programmer and language designer" description="Interactive curriculum of Lorenzo Addamo: the Monad programming language, the Obsidian engine, the Glemax editor and XOS, the declarative operating system they lead to.">
   <a class="skip" href="#monad">Skip to the work</a>
   <canvas id="stage" aria-hidden="true"></canvas>
   <Header />
   <main>
-    <Hero /><Monad /><Obsidian /><Sound /><Glemax /><Architecture /><Languages /><Work /><Curriculum />
+    <Hero /><Monad /><Obsidian /><Sound /><Glemax /><Architecture /><Xos /><Languages /><Work /><Curriculum />
   </main>
   <Palette />
   <noscript><style is:inline>.still { display: block !important; } #stage { display: none; }</style></noscript>

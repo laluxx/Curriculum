@@ -1,6 +1,6 @@
 // Copies code excerpts out of the project repositories, or checks the copies.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { samples } from '../src/data/samples.js';
+import { samples, xos } from '../src/data/samples.js';
 
 const check = process.argv.includes('--check');
 const folder = new URL('../src/samples/', import.meta.url);
@@ -24,6 +24,20 @@ const results = await Promise.all(Object.entries(samples).map(async ([name, samp
   await writeFile(file, text);
   return [name, true];
 }));
+
+// The editions of XOS, as its compiled Monad program emits them.
+const editions = async () => {
+  const response = await fetch(`https://raw.githubusercontent.com/${xos.repo}/${xos.commit}/profiles.json`, { signal: AbortSignal.timeout(20_000) });
+  if (!response.ok) throw new Error(`profiles.json: ${response.status}`);
+  const { profiles } = await response.json();
+  const list = profiles.map(({ id, name, parent, ancestry, manifest }) => ({ id, name, parent, depth: ancestry.length - 1, packages: manifest.packages.map(({ nix }) => nix) }));
+  const text = `${JSON.stringify(list, null, 1)}\n`;
+  const file = new URL('../src/data/editions.json', import.meta.url);
+  if (check) return (await readFile(file, 'utf8')) === text;
+  await writeFile(file, text);
+  return true;
+};
+results.push(['editions', await editions()]);
 
 for (const [name, ok] of results) console.log(ok ? 'ok     ' : 'DIFFERS', name);
 if (results.some(([, ok]) => !ok)) process.exit(1);

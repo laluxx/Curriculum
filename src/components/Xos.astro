@@ -1,0 +1,74 @@
+---
+// An edition is a radio button; which packages it lights is plain CSS built from
+// the list that XOS's own Monad program emits (src/data/editions.json).
+import Code from './Code.astro';
+import editions from '../data/editions.json';
+const byId = Object.fromEntries(editions.map((edition) => [edition.id, edition]));
+const born = new Map(); // package → the edition that first declares it
+for (const { id, packages } of editions) for (const name of packages) if (!born.has(name)) born.set(name, id);
+const holders = (name) => editions.filter(({ packages }) => packages.includes(name)).map(({ id }) => `in-${id}`);
+const short = (name) => (name === 'maple-mono.NF' ? 'maple-mono' : name.split('.').at(-1));
+const names = [...born.keys()];
+const line = ({ parent, packages }) => {
+  if (!parent) return `${packages.length} packages`;
+  const before = byId[parent].packages;
+  return `${byId[parent].name} and ${packages.filter((name) => !before.includes(name)).length} more`;
+};
+const rules = editions.map(({ id }) => `#xos:has(#edition-${id}:checked) .in-${id}{--lit:1}#xos:has(#edition-${id}:checked) .total-${id}{display:block}`).join('');
+---
+<section id="xos" class="xos floor" aria-labelledby="xos-title">
+  <h2 id="xos-title">XOS</h2>
+  <p class="intro">Where it all leads: an operating system written down as a value. One Monad program says what the machine is, and the machine is built from that.</p>
+
+  <div class="declared">
+    <Code sample="system" />
+    <div class="notes">
+      <h3>The system is a typed value</h3>
+      <p>Packages, services, colours and even the installer’s rules are typed Monad data. The compiled program emits a manifest, and a pinned NixOS base turns it into a bootable image.</p>
+    </div>
+  </div>
+
+  <h3 class="family">Editions inherit from each other</h3>
+  <div class="editions">
+    <fieldset>
+      <legend class="sr">Edition</legend>
+      {editions.map((edition) => (
+        <label style={`--depth:${edition.depth}`}>
+          <input type="radio" name="edition" id={`edition-${edition.id}`} value={edition.id} checked={edition.id === 'pixel'} />
+          <b>{edition.name}</b> <span>{line(edition)}</span>
+        </label>
+      ))}
+    </fieldset>
+    <div>
+      <ul class="field" aria-label="Every package of every edition">
+        {names.map((name) => <li class:list={holders(name)} data-package={name}>{short(name)}</li>)}
+      </ul>
+      <div class="totals">{editions.map(({ id, name, packages }) => <p class={`total-${id}`}>{packages.length} of {names.length} declared packages are in {name}.</p>)}</div>
+    </div>
+  </div>
+
+  <p class="status"><strong>Where it stands.</strong> XOS installs offline and boots from its own disk in virtual machines; installing on real hardware is not verified yet. It ships Emacs and Hyprland today. Glemax and Obsidian are not packaged for it yet, and bringing them in is what completes the picture. <a href="https://github.com/laluxx/xos">Read XOS on GitHub</a></p>
+</section>
+<style is:inline set:html={rules}></style>
+<style>
+  h2 { color: var(--accent); font-size: clamp(5rem, 17vw, 17rem); letter-spacing: -.04em; line-height: .8; margin-left: -.04em; }
+  .intro { max-width: 40rem; margin-top: 2.6rem; font-size: clamp(1.25rem, 1.9vw, 1.6rem); line-height: 1.4; }
+  .declared { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 6rem); align-items: start; margin-top: clamp(3rem, 6vw, 5.5rem); }
+  .declared :global(pre) { white-space: pre-wrap; }
+  .notes p { margin-top: 1rem; color: #cfd0ca; }
+  .family { margin-top: clamp(4rem, 8vw, 7rem); font-size: clamp(1.9rem, 3.4vw, 3rem); }
+  .editions { display: grid; grid-template-columns: minmax(15rem, 1fr) minmax(0, 2.6fr); gap: clamp(2rem, 5vw, 5rem); margin-top: 2.4rem; }
+  fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+  label { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .7rem; min-height: 2.9rem; padding: .45rem 0 .45rem calc(var(--depth) * 1.6rem); cursor: pointer; }
+  input { position: absolute; opacity: 0; }
+  label b { font: 400 1.7rem/1.2 var(--display); color: #cfd0ca; transition: color .3s; }
+  label span { color: var(--ash); }
+  label:hover b { color: var(--paper); }
+  input:checked + b { color: var(--accent); }
+  label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+  .field { display: flex; flex-wrap: wrap; gap: .25rem .95em; font: clamp(1rem, 1.5vw, 1.35rem)/1.5 var(--code); }
+  .field li { --lit: 0; color: color-mix(in oklab, var(--accent) calc(var(--lit) * 100%), #7c7d79); transition: color .5s var(--ease); }
+  .totals { margin-top: 1.8rem; color: var(--ash); }
+  .totals p { display: none; }
+  @media (max-width: 60rem) { .declared, .editions { grid-template-columns: minmax(0, 1fr); } }
+</style>

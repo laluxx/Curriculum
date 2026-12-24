@@ -1,0 +1,7 @@
+configuration xos :: System
+  schema = 1
+  name = "XOS"
+  version = "0.1.0"
+  system = "x86_64-linux"
+  packages = desktop-packages
+  theme = (Palette "#0b1018" "#141e2c" "#e4edf7" "#7d92ac" "#83f5c1" "#9baaff" "#f6cf83" "#ff8197")

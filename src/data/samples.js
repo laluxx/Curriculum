@@ -3,6 +3,9 @@
 const monadc = { repo: 'laluxx/monadc', commit: '63989c135b3000f54add97459975be0cc89dddfd' };
 const glemax = { repo: 'laluxx/glemax', commit: '1c82127deb5a85ba6423ee56641496e0abbfdbef' };
 
+// XOS: the declaration shown on the page, and the editions compiled from it.
+export const xos = { repo: 'laluxx/xos', commit: 'd73b9cbe04f250bee08491c662eec8ec5f4cbca8' };
+
 const vec = 'core/prelude/Data/Vec.mon';
 const deduction = 'core/Logic/Derivation/NaturalDeduction.mon';
 
@@ -16,6 +19,7 @@ export const samples = {
   raylib: { ...monadc, path: 'how_to/RaylibSpeedrun.mon', from: 'include <raylib.h>', to: '  EndDrawing' },
   syscalls: { ...monadc, path: 'core/System/Posix/FileDescriptor.mon', from: 'define sys-open ::', to: '        mov fd %rdi\n        syscall ret' },
   frames: { ...glemax, path: 'lisp/frames.mon', from: '(define (find-file-other-frame filename)', to: '  (find-file filename))' },
+  system: { ...xos, path: 'system.mon', from: 'configuration xos :: System', to: '"#ff8197")' },
 };
 
 export const sourceUrl = ({ repo, commit, path }) => `https://github.com/${repo}/blob/${commit}/${path}`;

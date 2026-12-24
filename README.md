@@ -32,6 +32,7 @@ Set `CHROMIUM=/path/to/chrome` to use a browser you already have.
 | Name, role, links, PDF files | `src/data/profile.js` |
 | Text and code of the Monad exhibits | `src/data/monad.js` |
 | Nodes and links of the diagram | `src/data/architecture.js` |
+| Editions and packages of XOS | `src/data/editions.json`, fetched by `npm run samples` |
 | Language wall | `src/data/languages.js`, logos in `public/logos/` |
 | Other work and contributions | `src/data/work.js` |
 | Printed curriculum | `src/data/cv.js` |
