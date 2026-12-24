@@ -1,0 +1,79 @@
+@font-face { font-family: 'Computer Modern'; src: url('../fonts/cm-roman.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Computer Modern'; src: url('../fonts/cm-italic.woff2') format('woff2'); font-style: italic; font-display: swap; }
+@font-face { font-family: 'Computer Modern'; src: url('../fonts/cm-bold.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Hanken Grotesk'; src: url('../fonts/hanken.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Julia Mono'; src: url('../fonts/julia-400.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Julia Mono'; src: url('../fonts/julia-600.woff2') format('woff2'); font-weight: 600 700; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --night: #0b0c0d;
+  --slate: #121415;
+  --line: #2a2d2e;
+  --paper: #eeede8;
+  --ash: #a9aaa5;
+  --monad: #8fd3ae;
+  --obsidian: #e2b978;
+  --glemax: #7ab6f2;
+  --paren: #ff9a70;
+  --accent: var(--paper);
+  --display: 'Computer Modern', 'Latin Modern Roman', 'Times New Roman', serif;
+  --text: 'Hanken Grotesk', system-ui, sans-serif;
+  --code: 'Julia Mono', 'DejaVu Sans Mono', monospace;
+  --gutter: clamp(1.25rem, 5vw, 5.5rem);
+  --ease: cubic-bezier(.2, .7, .1, 1);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 4rem; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--night); color: var(--paper); font: 400 1.0625rem/1.6 var(--text); overflow-x: clip; }
+h1, h2, h3, p, figure, ul, ol, dl, dd, pre { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.04; text-wrap: balance; }
+h2 { font-size: clamp(3.4rem, 9.5vw, 8.5rem); letter-spacing: -.035em; }
+h3 { font-size: clamp(1.75rem, 3vw, 2.6rem); letter-spacing: -.015em; line-height: 1.12; }
+p { text-wrap: pretty; }
+a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: .22em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-color: currentColor; }
+img, svg, iframe { display: block; max-width: 100%; }
+img { height: auto; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+::selection { background: var(--accent); color: var(--night); }
+
+.skip { position: fixed; z-index: 20; left: 1rem; top: -5rem; padding: .7rem 1.1rem; background: var(--paper); color: var(--night); }
+.skip:focus { top: 1rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.button { display: inline-flex; align-items: center; min-height: 2.9rem; padding: .55rem 1.35rem; border: 1px solid var(--paper); border-radius: 99px; background: var(--paper); color: var(--night); font-weight: 600; text-decoration: none; transition: background .25s, color .25s; }
+.button:hover { background: transparent; color: var(--paper); }
+.button.quiet { background: transparent; color: var(--paper); border-color: #63665f; }
+.button.quiet:hover { border-color: var(--paper); }
+
+/* A room is a clear stretch where the sculpture behind the page is visible. */
+.room { position: relative; z-index: 1; min-height: 100svh; padding: 7rem var(--gutter) 5rem; display: flex; flex-direction: column; justify-content: flex-end; }
+.room .lead { max-width: 30rem; margin-top: 1.4rem; font-size: clamp(1.15rem, 1.7vw, 1.4rem); line-height: 1.45; }
+.floor { position: relative; background: var(--night); padding: clamp(4rem, 9vw, 8.5rem) var(--gutter); }
+.floor::before { content: ''; position: absolute; inset: auto 0 100%; height: 9rem; background: linear-gradient(transparent, var(--night)); pointer-events: none; }
+.monad { --accent: var(--monad); }
+.obsidian { --accent: var(--obsidian); }
+.glemax { --accent: var(--glemax); }
+.room h2 { color: var(--accent); }
+.dim { color: var(--ash); }
+.status { max-width: 44rem; margin-top: clamp(3rem, 6vw, 5rem); padding-left: 1.4rem; border-left: 2px solid var(--accent); color: var(--ash); }
+.status strong { color: var(--paper); font-weight: 600; }
+
+pre, code { font-family: var(--code); font-feature-settings: 'kern'; }
+pre { overflow-x: auto; font-size: clamp(.82rem, 1.02vw, 1rem); line-height: 1.65; tab-size: 2; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rise { animation: rise 1s var(--ease) both; }
+  @supports (animation-timeline: view()) {
+    .settle { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+  }
+  @keyframes rise { from { opacity: 0; transform: translateY(1.6rem); } }
+  @keyframes settle { from { opacity: .35; transform: translateY(2.5rem); } }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
