@@ -16,7 +16,7 @@ export const projects = [
     name: 'Obsidian', what: 'Native graphics engine and scene editor', kind: 'C23, Vulkan 1.3, GLSL', since: 2025, url: 'https://github.com/laluxx/obsidian',
     points: [
       { short: true, text: 'Built the renderer on mesh and task shaders with bindless resources, physically based materials, image-based lighting, soft cascaded shadows and an HDR post-processing chain.' },
-      { text: 'Made footsteps and impacts synthesised from surface materials, with Steam Audio for occlusion and reverberation, and Jolt for physics.' },
+      { text: 'Made footsteps and impacts synthesised from the physics of each material instead of recordings, with Steam Audio for occlusion and reverberation, and Jolt for physics.' },
       { short: true, text: 'Embedded Monad for live scripting. Scripts recompile while the engine runs, and every handle they hold is checked by type and generation.' },
       { short: true, text: 'Published an interactive museum of its features, with a WebGL 2 edition that runs in the browser.' },
     ],
@@ -37,3 +37,46 @@ export const languages = [
   ['Smaller programs', 'Clojure, OCaml, Erlang, Ruby, Gleam, Common Lisp, Raku'],
   ['Tools and interfaces', 'Vulkan, SPIR-V, OpenGL, WebGL 2, LLVM, libclang, Tree-sitter, CMake, Make, Git, GitHub Actions, Linux'],
 ];
+
+// The CV sent with applications (npm run apply): concrete, searchable, one column.
+export const applying = {
+  summary: 'Systems programmer working mostly in C, with experience in compilers, real-time graphics and developer tools. Author of a compiled functional language, a Vulkan graphics engine and a programmable text editor, all open source and working together. Comfortable from x86-64 machine code to GPU shaders, tests and continuous integration.',
+  projects: [
+    {
+      title: 'Monad: functional systems language and compiler', url: 'https://github.com/laluxx/monadc', when: 'February 2026 – present',
+      points: [
+        'Designed and wrote a native compiler in C with an LLVM backend: type inference, algebraic data types, type classes, effects with handlers and dependent types.',
+        'Read C headers directly through libclang, so programs call C libraries without written bindings.',
+        'Built a REPL with JIT compilation that attaches to running programs, a language server, a formatter and an embedding API.',
+        'Cover the compiler with about 3,000 test programs that run in GitHub Actions.',
+      ],
+    },
+    {
+      title: 'Obsidian: real-time 3D engine and scene editor', url: 'https://github.com/laluxx/obsidian', when: '2025 – present',
+      points: [
+        'Wrote a Vulkan 1.3 renderer in C23 with mesh shaders, bindless resources, physically based materials, cascaded soft shadows and HDR post-processing.',
+        'Created a procedural audio system that synthesises footsteps and impacts from the physics of each material, and compiled it to 30 KB of WebAssembly for the web.',
+        'Integrated Jolt Physics, Steam Audio and live scripting with recompilation while the engine runs.',
+        'Published a playable 3D demo for browsers in WebGL 2 and JavaScript: laluxx.github.io/obsidian',
+      ],
+    },
+    {
+      title: 'Glemax: programmable text editor', url: 'https://github.com/laluxx/glemax', when: 'November 2025 – present',
+      points: [
+        'Wrote the editor core in C: UTF-8 rope, windows, undo, key maps and incremental syntax highlighting with Tree-sitter.',
+        'Check behaviour against GNU Emacs with differential tests.',
+      ],
+    },
+  ],
+  skills: [
+    ['Languages', 'C, C++, Python, JavaScript, GLSL, Rust, Zig, Haskell, Bash, Lua, Emacs Lisp, x86-64 assembly'],
+    ['Compilers', 'LLVM, libclang, parsing, type inference, JIT compilation, language server protocol'],
+    ['Graphics', 'Vulkan, SPIR-V, OpenGL, WebGL 2'],
+    ['Tools', 'Linux, Git, GitHub Actions, CI/CD, CMake, Make, automated testing'],
+  ],
+  open: [
+    'Three packages accepted into MELPA, the main Emacs package archive: Crystal Point, EWM and Porg.',
+    'Theme support merged into the Doom Emacs themes.',
+    'More than 100 public repositories: github.com/laluxx',
+  ],
+};

@@ -4,3 +4,5 @@ dist/
 test-results/
 playwright-report/
 *.log
+# Contact details, work history and the CVs made from them stay on this machine.
+private/
