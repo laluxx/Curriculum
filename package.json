@@ -13,6 +13,8 @@
     "dev": "astro dev",
     "build": "astro build && node scripts/pdf.mjs",
     "preview": "node scripts/serve.mjs",
+    "apply": "node scripts/apply.mjs",
+    "synth": "node scripts/synth.mjs",
     "samples": "node scripts/samples.mjs",
     "samples:check": "node scripts/samples.mjs --check",
     "test": "playwright test"

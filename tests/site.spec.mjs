@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 import { exhibits, notations } from '../src/data/monad.js';
 import { languages } from '../src/data/languages.js';
 import { documents, museum } from '../src/data/profile.js';
+import { surfaces } from '../src/data/sound.js';
 
 const pages = ['', 'cv/', 'cv/one-page/', '404.html'];
 
@@ -159,4 +160,71 @@ test('the menu works on small screens', async ({ page, isMobile }) => {
   await page.getByRole('navigation').getByRole('link', { name: 'Glemax' }).click();
   await expect(page.locator('#glemax h2')).toBeInViewport();
   await expect(page.getByRole('navigation').getByRole('link', { name: 'Glemax' })).toBeHidden();
+});
+
+test('every ground sounds, by pointer, by key and from the palette', async ({ page }) => {
+  test.slow();
+  await page.goto('');
+  const sound = page.locator('#sound'), report = sound.locator('.report');
+  await sound.locator('.play').evaluate((element) => element.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  for (const [index, { name }] of surfaces.entries()) {
+    await page.keyboard.press(String(index + 1));
+    await expect(report).toContainText(`${name}: `);
+  }
+  await sound.getByRole('button', { name: 'Strike glass' }).click();
+  await expect(report).toContainText('Glass: 2,500 kg/m³ and 70 GPa');
+  await sound.getByLabel('Steel ball').check({ force: true });
+  await expect(sound.locator('#size')).toBeVisible();
+  await sound.getByRole('button', { name: 'Strike metal' }).focus();
+  await page.keyboard.press('Enter');
+  await expect(report).toContainText(/Metal: .*met by \d/);
+  await sound.getByRole('button', { name: 'Walk across' }).click();
+  await expect(sound.getByRole('button', { name: 'Stop walking' })).toBeVisible();
+  await sound.getByRole('button', { name: 'Stop walking' }).click();
+});
+
+test('the synthesiser is the engine’s: finite, audible and as long as the matter rings', async () => {
+  const math = { sin: Math.sin, cos: Math.cos, exp: Math.exp, exp2: (x) => 2 ** x, log: Math.log, pow: Math.pow };
+  const { instance: { exports: synth } } = await WebAssembly.instantiate(await readFile(new URL('../src/wasm/synth.wasm', import.meta.url)), { math });
+  const lasts = surfaces.map((_, index) => {
+    const frames = synth.bar(index, 440, .7, 5), samples = new Float32Array(synth.memory.buffer, synth.samples(), frames);
+    const peak = samples.reduce((most, v) => Math.max(most, Math.abs(v)), 0);
+    expect(peak).toBeGreaterThan(.05);
+    expect(peak).toBeLessThan(1);
+    return frames;
+  });
+  const [stone, wood, grass, metal, , carpet] = lasts;
+  expect(metal).toBeGreaterThan(stone);
+  expect(stone).toBeGreaterThan(wood);
+  expect(wood).toBeGreaterThan(Math.max(grass, carpet));
+});
+
+test('the palette finds, runs and closes; keys move through the page', async ({ page, isMobile }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('');
+  await page.getByRole('button', { name: 'Search and commands' }).click();
+  const palette = page.getByRole('dialog', { name: 'Search and commands' }), input = palette.getByRole('combobox');
+  await expect(input).toBeFocused();
+  await input.fill('one-page');
+  await expect(palette.getByRole('option', { selected: true })).toContainText(/one-page curriculum/);
+  await input.fill('zzqq');
+  await expect(palette.getByText('Nothing here goes by that name.')).toBeVisible();
+  await input.fill('glemax');
+  const { violations } = await new AxeBuilder({ page }).include('#palette').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
+  expect(violations.map(({ id }) => id)).toEqual([]);
+  await page.keyboard.press('Enter');
+  await expect(palette).toBeHidden();
+  await expect(page.locator('#glemax h2')).toBeInViewport();
+  test.skip(isMobile, 'the rest needs a keyboard');
+  await page.keyboard.press('Control+k');
+  await expect(palette).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('g'); await page.keyboard.press('s');
+  await expect(page.locator('#sound h2')).toBeInViewport();
+  await page.keyboard.press('j');
+  await expect(page).toHaveURL(/#glemax$/);
+  await page.keyboard.press('k');
+  await expect(page).toHaveURL(/#sound$/);
+  await page.keyboard.press('?');
+  await expect(page.getByRole('dialog', { name: 'Keyboard' })).toBeVisible();
 });
