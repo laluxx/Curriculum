@@ -1,0 +1,47 @@
+---
+// The museum is its own site. Nothing of it loads until the visitor asks.
+import { museum } from '../data/profile.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<figure class="museum" data-museum={museum.url} data-allow={museum.allow}>
+  <div class="frame">
+    <img src={`${base}img/museum-hall.webp`} srcset={`${base}img/museum-hall-960.webp 960w, ${base}img/museum-hall.webp 1920w`} sizes="100vw" width="1920" height="1080" loading="lazy" decoding="async" alt="A white hall in the Obsidian museum with sunlight falling through roof slots onto exhibits on plinths." />
+    <button type="button" class="button enter">Enter the museum</button>
+  </div>
+  <figcaption>
+    <p>Walk through the engine’s museum in your browser. Every exhibit has buttons to press. It downloads about 3 MB to open and up to 33 MB as you explore. On a phone, drag to walk and look.</p>
+    <p class="links"><button type="button" class="full" hidden>Full screen</button> <a href={museum.url}>Open it in its own page</a></p>
+  </figcaption>
+</figure>
+<script>
+  const museum = document.querySelector('.museum');
+  const stage = museum.querySelector('.frame');
+  const full = museum.querySelector('.full');
+  museum.querySelector('.enter').addEventListener('click', () => {
+    const frame = document.createElement('iframe');
+    frame.src = museum.dataset.museum;
+    frame.allow = museum.dataset.allow;
+    frame.allowFullscreen = true;
+    frame.title = 'Obsidian museum, interactive 3D';
+    stage.replaceChildren(frame);
+    frame.focus();
+    full.hidden = !document.fullscreenEnabled;
+  });
+  full.addEventListener('click', () => stage.requestFullscreen());
+</script>
+<style>
+  .museum { margin: 0 calc(-1 * var(--gutter)); }
+  .frame { position: relative; height: min(88svh, 56.25vw); min-height: 30rem; background: #000; overflow: hidden; }
+  .frame img, .frame :global(iframe) { width: 100%; height: 100%; object-fit: cover; border: 0; }
+  .frame img { transition: scale 1.4s var(--ease); }
+  .frame:has(.enter:hover) img { scale: 1.03; }
+  .enter { position: absolute; white-space: nowrap; left: 50%; top: 50%; translate: -50% -50%; min-height: 3.6rem; padding-inline: 2.2rem; font-size: 1.2rem; box-shadow: 0 .6rem 3rem rgb(0 0 0 / .35); }
+  .enter:hover { background: var(--night); border-color: var(--night); }
+  .enter:focus-visible { outline-color: var(--night); }
+  figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 3rem; padding: 1.4rem var(--gutter) 0; color: var(--ash); }
+  figcaption p:first-child { max-width: 40rem; }
+  .links { display: flex; gap: 1.6rem; align-items: flex-start; }
+  .links a, .full { color: var(--paper); min-height: 2.75rem; padding: 0; }
+  .full { text-decoration: underline; text-underline-offset: .22em; }
+  .full[hidden] { display: none; }
+</style>
