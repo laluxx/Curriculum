@@ -7,9 +7,9 @@
 
 :root {
   color-scheme: dark;
-  --night: #0b0c0d;
-  --slate: #121415;
-  --line: #2a2d2e;
+  --night: #000;
+  --slate: #0c0c0c;
+  --line: #262626;
   --paper: #eeede8;
   --ash: #a9aaa5;
   --monad: #8fd3ae;

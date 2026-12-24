@@ -123,7 +123,7 @@ const obsidian = () => {
     position.setXYZ(i, p.x * SIZE.x, p.y * SIZE.y, p.z * SIZE.z);
   }
   const material = new MeshPhysicalMaterial({
-    color: '#2b2620', roughness: .12, metalness: .7, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.5,
+    color: '#3a3027', roughness: .12, metalness: .7, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 2.1,
     sheen: .6, sheenColor: new Color('#e2a94e'), sheenRoughness: .3,
   });
   // The scars are found again for every pixel, so their ridges stay sharp.
