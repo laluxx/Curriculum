@@ -1,0 +1,46 @@
+---
+const repo = 'https://github.com/laluxx/rope';
+---
+<section id="rope" class="rope floor" aria-labelledby="rope-title">
+  <h2 id="rope-title">rope.h</h2>
+  <p class="intro">My text structure for editors, in a single C header. Text is kept in small pieces under a red-black tree, so a change deep inside a long file touches one path of the tree and leaves the rest where it is.</p>
+  <div class="live">
+    <canvas aria-hidden="true"></canvas>
+    <input type="text" maxlength="120" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Text held by the rope" aria-describedby="rope-facts" />
+    <p class="row"><span id="rope-facts" class="facts"></span><button type="button" data-type>Type for me</button><button type="button" data-again>Start over</button></p>
+    <p class="how">Click in the sentence and type. This is the published header, compiled to 5 KB of WebAssembly, and these are its own nodes, drawn red or hollow for black. The lit path is the way it finds your caret.</p>
+  </div>
+  <ul class="points">
+    <li><b>One file</b><span>Copy <code>rope.h</code> into a C project and include it. It depends on nothing beyond the standard library.</span></li>
+    <li><b>Characters, not bytes</b><span>Every node counts its bytes, UTF-8 characters and lines, so positions convert on the way down.</span></li>
+    <li><b>Made for editors</b><span>Insert, delete, split, join, lines, and iterators in both directions, with a test program of 50 cases.</span></li>
+    <li><b>Used by both</b><span>Obsidian’s editor contains this header. Glemax keeps every buffer in a version grown from it.</span></li>
+  </ul>
+  <p class="more"><a href={repo}>Read rope.h on GitHub</a></p>
+</section>
+<script>
+  // Fetched only when it is about to be seen.
+  const root = document.querySelector('#rope');
+  new IntersectionObserver(([entry], watcher) => { if (entry.isIntersecting) { watcher.disconnect(); import('../scripts/rope.js'); } }, { rootMargin: '900px' }).observe(root);
+</script>
+<style>
+  h2 { color: var(--accent); font-size: clamp(4rem, 12vw, 12rem); letter-spacing: -.04em; line-height: .9; margin-left: -.03em; }
+  .intro { max-width: 44rem; margin-top: 2rem; font-size: clamp(1.2rem, 1.7vw, 1.45rem); line-height: 1.45; }
+  .live { visibility: hidden; margin-top: clamp(2.5rem, 5vw, 4rem); }
+  .ready .live { visibility: visible; }
+  @media (scripting: none) { .live { display: none; } }
+  canvas { display: block; width: 100%; height: clamp(17rem, 42vh, 27rem); }
+  input { display: block; width: 100%; padding: .2rem 0 .5rem; border: 0; border-bottom: 1px solid #4b504d; background: none; color: var(--paper); font: clamp(1.05rem, 1.75vw, 1.6rem)/1.6 var(--code); font-variant-ligatures: none; caret-color: var(--accent); }
+  input:focus-visible { outline: none; border-bottom-color: var(--accent); box-shadow: 0 1px var(--accent); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-top: 1.1rem; }
+  .facts { flex: 1 1 22rem; font-variant-numeric: tabular-nums; }
+  button { min-height: 2.75rem; padding: .4rem 1.1rem; border: 1px solid #63665f; border-radius: 99px; }
+  button:hover { border-color: var(--paper); }
+  .how { max-width: 44rem; margin-top: 1rem; color: var(--ash); }
+  .points { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2rem clamp(1.5rem, 3vw, 3rem); margin-top: clamp(3rem, 6vw, 5rem); }
+  .points b { display: block; font: 400 1.45rem/1.2 var(--display); }
+  .points span { display: block; margin-top: .5rem; color: #cfd0ca; }
+  .more { margin-top: 2.4rem; }
+  @media (max-width: 62rem) { .points { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 40rem) { .points { grid-template-columns: 1fr; } }
+</style>

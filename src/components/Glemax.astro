@@ -20,7 +20,7 @@ const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
         <p>Buffers, windows, frames, keymaps, minibuffer, completion and undo are native structures. What they do is decided in Monad. One language image lives as long as the session, so a function you evaluate now answers your next key press.</p>
         <Code sample="frames" />
         <h3>Text that stays fast when it is large</h3>
-        <p>Text lives in a UTF-8 rope. Tree-sitter reparses only what changed, and the display reuses its prepared faces for windows that did not change.</p>
+        <p>Text lives in a UTF-8 rope that grew out of my own <a href="#rope">rope.h</a>. Tree-sitter reparses only what changed, and the display reuses its prepared faces for windows that did not change.</p>
         <h3>Compared with the original</h3>
         <p>Differential tests run the same operation in GNU Emacs and in Glemax and compare the results.</p>
       </div>

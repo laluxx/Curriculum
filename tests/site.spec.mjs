@@ -134,6 +134,24 @@ test('the diagram answers to pointer and keyboard', async ({ page }) => {
   await expect(detail.locator('.now')).toContainText('render plan');
 });
 
+test('the rope follows every edit and reports its tree', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('');
+  await page.locator('#rope').scrollIntoViewIfNeeded();
+  const field = page.getByRole('textbox', { name: 'Text held by the rope' });
+  const facts = page.locator('#rope-facts');
+  await expect(facts).toHaveText(/^41 characters in 9 pieces/);
+  await field.press('Home');
+  await field.pressSequentially('è→');
+  await expect(facts).toHaveText(/^43 characters in 11 pieces/);
+  await field.fill('');
+  await expect(facts).toHaveText('Empty. Type something.');
+  await field.fill('One😀');
+  await expect(facts).toHaveText(/^4 characters in 1 piece\./);
+  await page.getByRole('button', { name: 'Start over' }).click();
+  await expect(field).toHaveValue('A rope keeps a long text in small pieces.');
+});
+
 test('each XOS edition lights the packages it declares and inherits', async ({ page }) => {
   await page.goto('');
   const lit = () => page.locator('#xos .field li').evaluateAll((items) => items.filter((item) => getComputedStyle(item).getPropertyValue('--lit').trim() === '1').map((item) => item.dataset.package).sort());

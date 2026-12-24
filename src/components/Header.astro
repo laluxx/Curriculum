@@ -37,12 +37,12 @@ const links = sections.filter(({ aside }) => !aside).map(({ name, id }) => [name
   .find:hover { color: var(--paper); }
   .find kbd { padding: .05em .45em; border: 1px solid #4a4a4a; border-radius: 5px; font: .8rem/1.5 var(--text); }
   .find svg { margin-right: .25rem; }
-  ul { display: flex; gap: clamp(1rem, 2.2vw, 2rem); font-size: .97rem; }
+  ul { display: flex; gap: clamp(.9rem, 1.7vw, 1.9rem); font-size: .97rem; }
   li a { color: #c5c6c1; }
   li a:hover, li a[aria-current] { color: var(--paper); }
   li a[aria-current] { text-decoration: underline; text-decoration-color: currentColor; }
   .menu { display: none; min-height: 2.75rem; padding: 0 .25rem; }
-  @media (max-width: 56rem) {
+  @media (max-width: 70rem) {
     .menu { display: block; }
     nav { flex-direction: row; }
     .find kbd { display: none; }
