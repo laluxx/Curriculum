@@ -1,0 +1,4 @@
+(define (find-file-other-frame filename)
+  "Edit file FILENAME in another frame, then select that frame."
+  (select-frame (make-frame))
+  (find-file filename))

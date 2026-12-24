@@ -1,0 +1,11 @@
+(define choose
+  (lambda ([x : Int] [condition : Bool] [unused : Int] -> Int)
+    (if condition x (+ x x))))
+
+(define local-use
+  (lambda ([x : Int] -> Int)
+    (with [local x]
+      (+ local local))))
+
+(show (choose 5 True 0))
+(show (local-use 7))

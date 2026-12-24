@@ -1,0 +1,17 @@
+class Additive a where
+  combine :: a -> a -> a
+  zero    :: a
+
+  law left-identity :: Eq a => a -> Bool
+    x -> eq? (combine zero x) x
+
+  law right-identity :: Eq a => a -> Bool
+    x -> eq? (combine x zero) x
+
+  law associativity :: Eq a => a -> a -> a -> Bool
+    x y z -> eq? (combine (combine x y) z) (combine x (combine y z))
+
+
+instance Additive Int
+  combine x y -> x + y
+  zero        -> 0

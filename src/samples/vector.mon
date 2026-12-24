@@ -1,0 +1,11 @@
+data Vec :: Nat → Type → Type
+  VNil : Vec Z t
+  VCons : t -> Vec n t -> Vec (S n) t
+
+
+head : Vec (S n) t → t
+head (VCons x _) = x
+
+
+tail : Vec (S n) t → Vec n t
+tail (VCons _ xs) = xs

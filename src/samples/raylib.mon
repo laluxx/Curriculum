@@ -1,0 +1,11 @@
+include <raylib.h>
+
+sw = 1920
+sh = 1080
+
+InitWindow sw sh "No Bindings!?"
+
+until (WindowShouldClose)
+  BeginDrawing
+    ClearBackground RAYWHITE
+  EndDrawing

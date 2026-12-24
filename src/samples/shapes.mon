@@ -1,0 +1,15 @@
+module Main
+
+data Shape :: Set
+  Circle : Int → Shape
+  Rect   : Int → Int → Shape
+
+area : Shape → Int
+area (Circle r) = 3 * r * r
+area (Rect w h) = w * h
+
+total : List Shape → Int
+total [] = 0
+total (shape ∷ rest) = area shape + total rest
+
+show (total [(Circle 2), (Rect 3 4), (Rect 5 1)])

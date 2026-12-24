@@ -1,0 +1,13 @@
+(effect Example.Abort.raise exception raise 0 False String a)
+(effect-handler Example.Abort.catch Example.Abort.raise 0 True)
+
+define recover-code :: String -> Int
+  message -> 23
+
+define recover-message :: String -> String
+  message -> "recovered"
+
+tests
+  assert-eq (handle Example.Abort.catch
+                    (perform Example.Abort.raise "bad input")
+                    recover-code) 23 "result variable instantiates to Int"

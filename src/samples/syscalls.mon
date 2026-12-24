@@ -1,0 +1,14 @@
+define sys-open :: *U8 -> Int -> Int -foreign-> Int
+  path flags mode ->
+    asm mov 2     %rax
+        mov path  %rdi
+        mov flags %rsi
+        mov mode  %rdx
+        syscall ret
+
+
+define sys-close :: Int -foreign-> Int
+  fd ->
+    asm mov 3  %rax
+        mov fd %rdi
+        syscall ret

@@ -1,0 +1,9 @@
+data NDProof :: Assumptions → NDFormula → Set
+  Hypothesis        : AssumptionAt gamma p → NDProof gamma p
+  TopIntroduction   : NDProof gamma TopFormula
+  BottomElimination : NDProof gamma BottomFormula → NDProof gamma p
+
+  AndIntroduction : NDProof gamma p → NDProof gamma q →
+                    NDProof gamma (AndFormula p q)
+  AndProjectionLeft : NDProof gamma (AndFormula p q) → NDProof gamma p
+  AndProjectionRight : NDProof gamma (AndFormula p q) → NDProof gamma q
