@@ -1,0 +1,28 @@
+{
+  "name": "curriculum",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive curriculum vitae of Lorenzo Addamo",
+  "homepage": "https://laluxx.github.io/Curriculum/",
+  "repository": "github:laluxx/Curriculum",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && node scripts/pdf.mjs",
+    "preview": "node scripts/serve.mjs",
+    "samples": "node scripts/samples.mjs",
+    "samples:check": "node scripts/samples.mjs --check",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "astro": "^7.5.3",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.1"
+  }
+}
