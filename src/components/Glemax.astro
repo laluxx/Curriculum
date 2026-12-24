@@ -1,0 +1,40 @@
+---
+import Still from './Still.astro';
+import Code from './Code.astro';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<section id="glemax" class="glemax" aria-labelledby="glemax-title">
+  <div class="room" data-room="glemax">
+    <Still of="glemax" />
+    <h2 id="glemax-title">Glemax</h2>
+    <p class="lead">My programmable editor. Emacs’s way of working, rebuilt on a C core, with Monad as its language and Obsidian as its display.</p>
+  </div>
+  <div class="floor">
+    <div class="pair">
+      <figure class="shot">
+        <img src={`${base}img/glemax.webp`} srcset={`${base}img/glemax-760.webp 760w, ${base}img/glemax.webp 1259w`} sizes="(max-width: 60rem) 100vw, 55vw" width="1259" height="1370" loading="lazy" decoding="async" alt="Glemax with two windows side by side: C source on the left, a Monad editor library on the right, and an M-x prompt at the bottom." />
+        <figcaption>A running session: its minibuffer in C on the left, its which-key library in Monad on the right.</figcaption>
+      </figure>
+      <div class="notes">
+        <h3>Everything is a command you can redefine</h3>
+        <p>Buffers, windows, frames, keymaps, minibuffer, completion and undo are native structures. What they do is decided in Monad. One language image lives as long as the session, so a function you evaluate now answers your next key press.</p>
+        <Code sample="frames" />
+        <h3>Text that stays fast when it is large</h3>
+        <p>Text lives in a UTF-8 rope. Tree-sitter reparses only what changed, and the display reuses its prepared faces for windows that did not change.</p>
+        <h3>Compared with the original</h3>
+        <p>Differential tests run the same operation in GNU Emacs and in Glemax and compare the results.</p>
+      </div>
+    </div>
+    <p class="status"><strong>Where it stands.</strong> Glemax follows Emacs closely but is not a complete Emacs Lisp, and existing packages do not load unchanged. <a href="https://github.com/laluxx/glemax">Read the editor on GitHub</a></p>
+  </div>
+</section>
+<style>
+  .pair { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 6rem); align-items: start; }
+  .shot { position: sticky; top: 5rem; }
+  .shot img { width: 100%; max-height: 82svh; object-fit: cover; object-position: bottom; border: 1px solid var(--line); }
+  figcaption { margin-top: .8rem; color: var(--ash); font-size: 1rem; }
+  .notes p { margin-top: 1rem; color: #cfd0ca; }
+  .notes h3:not(:first-child) { margin-top: 3.4rem; }
+  .notes :global(.code) { margin-top: 2rem; padding-top: 1.6rem; border-top: 1px solid var(--line); }
+  @media (max-width: 60rem) { .pair { grid-template-columns: minmax(0, 1fr); } .shot { position: static; } }
+</style>
