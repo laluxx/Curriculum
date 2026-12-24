@@ -1,0 +1,19 @@
+---
+// Highlights a verified excerpt and links to the line's source.
+import { Code } from 'astro:components';
+import { monad, theme } from '../grammars/monad.js';
+import { samples, sourceUrl } from '../data/samples.js';
+const { sample } = Astro.props;
+const files = import.meta.glob('../samples/*.mon', { query: '?raw', import: 'default', eager: true });
+const code = files[`../samples/${sample}.mon`].trimEnd();
+const source = samples[sample];
+---
+<figure class="code">
+  <Code code={code} lang={monad} theme={theme} />
+  <figcaption><a href={sourceUrl(source)}>{source.path}</a></figcaption>
+</figure>
+<style>
+  .code { min-width: 0; }
+  .code :global(pre) { background: none !important; }
+  figcaption { margin-top: 1.4rem; font-size: .95rem; color: var(--ash); overflow-wrap: anywhere; }
+</style>
