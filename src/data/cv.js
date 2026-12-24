@@ -1,5 +1,5 @@
 // The facts on the printed curriculum. `short` marks what the one-page version keeps.
-export const summary = 'Systems programmer and programming language designer working mostly in C. I am building three connected projects from the ground up: Monad, a functional systems language and its compiler; Obsidian, a Vulkan graphics engine; and Glemax, a programmable editor that runs on both.';
+export const summary = 'Systems programmer and programming language designer working mostly in C. I am building one system from the ground up: Monad, a functional systems language and its compiler; Obsidian, a Vulkan graphics engine; Glemax, a programmable editor that runs on both; and XOS, the declarative operating system that brings them together.';
 
 export const projects = [
   {
@@ -29,6 +29,14 @@ export const projects = [
       { text: 'Compares its behaviour with GNU Emacs through differential tests.' },
     ],
   },
+  {
+    name: 'XOS', what: 'Declarative operating system', kind: 'Monad, Nix, Python', since: 2026, url: 'https://github.com/laluxx/xos',
+    points: [
+      { short: true, text: 'Declared a whole Linux system as typed Monad values: packages, services, colours and six editions that inherit from each other. A compiled Monad program emits the manifest, and a pinned NixOS base builds the image from it.' },
+      { text: 'Built bootable media with an offline installer. Tests install it in a virtual machine, boot the installed disk without the medium and check rollback.' },
+      { text: 'It ships Emacs and Hyprland today; Glemax and Obsidian are not packaged for it yet.' },
+    ],
+  },
 ];
 
 export const languages = [
@@ -40,7 +48,7 @@ export const languages = [
 
 // The CV sent with applications (npm run apply): concrete, searchable, one column.
 export const applying = {
-  summary: 'Systems programmer working mostly in C, with experience in compilers, real-time graphics and developer tools. Author of a compiled functional language, a Vulkan graphics engine and a programmable text editor, all open source and working together. Comfortable from x86-64 machine code to GPU shaders, tests and continuous integration.',
+  summary: 'Systems programmer working mostly in C, with experience in compilers, real-time graphics and developer tools. Author of a compiled functional language, a Vulkan graphics engine, a programmable text editor and a declarative Linux system, all open source and built to fit together. Comfortable from x86-64 machine code to GPU shaders, tests and continuous integration.',
   projects: [
     {
       title: 'Monad: functional systems language and compiler', url: 'https://github.com/laluxx/monadc', when: 'February 2026 – present',
@@ -67,6 +75,13 @@ export const applying = {
         'Check behaviour against GNU Emacs with differential tests.',
       ],
     },
+    {
+      title: 'XOS: declarative Linux system', url: 'https://github.com/laluxx/xos', when: '2026 – present',
+      points: [
+        'Declared packages, services and six inheriting editions as typed Monad values, built into bootable images on a pinned NixOS base.',
+        'Test offline UEFI installation, first boot and rollback in virtual machines.',
+      ],
+    },
   ],
   skills: [
     ['Languages', 'C, C++, Python, JavaScript, GLSL, Rust, Zig, Haskell, Bash, Lua, Emacs Lisp, x86-64 assembly'],
@@ -75,8 +90,6 @@ export const applying = {
     ['Tools', 'Linux, Git, GitHub Actions, CI/CD, CMake, Make, automated testing'],
   ],
   open: [
-    'Three packages accepted into MELPA, the main Emacs package archive: Crystal Point, EWM and Porg.',
-    'Theme support merged into the Doom Emacs themes.',
-    'More than 100 public repositories: github.com/laluxx',
+    'Three packages accepted into MELPA (Crystal Point, EWM, Porg); theme support merged into Doom Emacs.',
   ],
 };

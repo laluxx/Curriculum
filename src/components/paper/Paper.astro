@@ -8,7 +8,7 @@ const { short = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 const document = documents[short ? 1 : 0];
 const other = documents[short ? 0 : 1];
-const shown = short ? work.slice(0, 5) : work;
+const shown = short ? work.slice(0, 4) : work;
 const plain = (url) => url.replace('https://', '').replace(/\/$/, '');
 ---
 <Base class="paper" title={`${profile.name}, ${document.label.toLowerCase()}`} description={`${document.label} of ${profile.name}, ready to print.`}>
@@ -86,10 +86,10 @@ const plain = (url) => url.replace('https://', '').replace(/\/$/, '');
   .paper .plain { margin-top: 2.4mm; }
   .paper .plain li { padding: .45mm 0; }
   .paper section > p { margin-top: 2.4mm; }
-  .paper .short { font-size: 9.5pt; line-height: 1.38; }
-  .paper .short .summary { margin-top: 4.5mm; font-size: 10pt; }
-  .paper .short section { margin-top: 4.4mm; }
-  .paper .short article { margin-top: 2.6mm; }
+  .paper .short { font-size: 9.2pt; line-height: 1.35; }
+  .paper .short .summary { margin-top: 3.6mm; font-size: 9.7pt; }
+  .paper .short section { margin-top: 3.6mm; }
+  .paper .short article { margin-top: 2mm; }
   @media screen and (max-width: 48rem) {
     .paper body { font-size: 1rem; }
     .paper main { padding: 2rem 1.25rem; font-size: 1rem !important; }
