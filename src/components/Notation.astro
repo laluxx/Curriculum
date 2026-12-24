@@ -1,0 +1,39 @@
+---
+import { notation, notations } from '../data/monad.js';
+---
+<div class="notation" data-notation="a">
+  <pre class="sr" data-copy="a">{notations.a}</pre>
+  <pre class="sr" data-copy="b">{notations.b}</pre>
+  <div class="grid" aria-hidden="true">
+    {notation.map(({ text, kind, a, b }) => (
+      <span class:list={[kind, { a: !a, b: !b }]} style={`--ax:${(a ?? b)[0]};--ay:${(a ?? b)[1]};--bx:${(b ?? a)[0]};--by:${(b ?? a)[1]}`}>{text}</span>
+    ))}
+  </div>
+  <button type="button" class="button quiet" aria-pressed="false">Remove the parentheses</button>
+  <p class="dim">Both spellings parse to the same tree, and a file can mix them.</p>
+</div>
+<script>
+  import { setParentheses } from '../scripts/bus.js';
+  const box = document.querySelector('.notation');
+  const button = box.querySelector('button');
+  button.addEventListener('click', () => {
+    const plain = box.dataset.notation === 'a';
+    box.dataset.notation = plain ? 'b' : 'a';
+    button.setAttribute('aria-pressed', plain);
+    setParentheses(!plain);
+  });
+</script>
+<style>
+  .notation { margin-top: 2.6rem; --cell: 1ch; font: clamp(.82rem, 1.55vw, 1.3rem)/1 var(--code); }
+  .grid { position: relative; height: 3.9em; }
+  .grid span { position: absolute; left: 0; top: 0; white-space: pre; transform: translate(calc(var(--ax) * 1ch), calc(var(--ay) * 1.75em)); transition: transform .9s var(--ease), opacity .45s; }
+  [data-notation='b'] .grid span { transform: translate(calc(var(--bx) * 1ch), calc(var(--by) * 1.75em)); }
+  [data-notation='a'] .grid .a, [data-notation='b'] .grid .b { opacity: 0; }
+  .paren { color: var(--paren); }
+  .key { color: #fff; }
+  .type { color: var(--monad); }
+  .op { color: #b5b6b1; }
+  .button { font: 600 1.0625rem var(--text); }
+  .button[aria-pressed='true'] { border-color: var(--monad); }
+  .dim { margin-top: 1rem; font: 1rem/1.5 var(--text); color: #c5c6c1; }
+</style>

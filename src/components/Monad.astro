@@ -1,0 +1,119 @@
+---
+import Still from './Still.astro';
+import Code from './Code.astro';
+import Notation from './Notation.astro';
+import { exhibits } from '../data/monad.js';
+---
+<section id="monad" class="monad" aria-labelledby="monad-title">
+  <div class="room" data-room="monad">
+    <Still of="monad" />
+    <h2 id="monad-title">Monad</h2>
+    <p class="lead">My functional systems language. It infers types, counts how values are used, checks proofs, reads C headers directly and compiles to native code.</p>
+    <Notation />
+  </div>
+  <div class="floor">
+    <div class="exhibits" data-exhibits>
+      <div class="list" role="tablist" aria-label="What Monad does" aria-orientation="vertical">
+        {exhibits.map(({ id, name }, index) => (
+          <button role="tab" id={`tab-${id}`} aria-controls={`panel-${id}`} aria-selected={index === 0 ? 'true' : 'false'} tabindex={index === 0 ? 0 : -1}>{name}</button>
+        ))}
+      </div>
+      <div class="panels">
+        {exhibits.map(({ id, sample, title, text, command, output }, index) => (
+          <div role="tabpanel" id={`panel-${id}`} aria-labelledby={`tab-${id}`} tabindex="0" class:list={{ shown: index === 0 }}>
+            <div class="about">
+              <h3>{title}</h3>
+              <p>{text}</p>
+            </div>
+            <Code sample={sample} />
+            <div class="run">
+              <p><code>$ {command}</code></p>
+              <pre>{output}</pre>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <figure class="route settle">
+      <figcaption><h3>From source to machine code</h3></figcaption>
+      <ol>
+        <li><b>Reader</b><span>Parentheses or indentation, one tree</span></li>
+        <li><b>Inference</b><span>Types, classes and indexed data</span></li>
+        <li><b>Analysis</b><span>Quantities, effects and ownership</span></li>
+        <li><b>LLVM</b><span>Optimisation, or a JIT for the REPL</span></li>
+        <li><b>Native code</b><span>A binary, or an update to a running image</span></li>
+      </ol>
+      <p>Around the compiler there is a REPL that attaches to running programs, a language server, a formatter, property testing, and about 3,000 test programs that run in CI. A second backend is written in Monad itself, with its own x86-64 encoder, ELF writer and linker.</p>
+    </figure>
+    <p class="status"><strong>Where it stands.</strong> Monad is experimental and still changing. It is not self-hosting: the backend written in Monad compiles only a small part of the language so far, and CI counts how much. <a href="https://github.com/laluxx/monadc">Read the compiler on GitHub</a></p>
+  </div>
+</section>
+<script>
+  const root = document.querySelector('[data-exhibits]');
+  const tabs = [...root.querySelectorAll('[role=tab]')];
+  const select = (tab, focus) => {
+    for (const other of tabs) {
+      const on = other === tab;
+      other.setAttribute('aria-selected', on);
+      other.tabIndex = on ? 0 : -1;
+      document.getElementById(other.getAttribute('aria-controls')).classList.toggle('shown', on);
+    }
+    if (focus) tab.focus();
+    const list = tab.parentElement;
+    list.scrollTo({ left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2, behavior: 'smooth' });
+  };
+  root.classList.add('ready');
+  root.addEventListener('click', (event) => { const tab = event.target.closest('[role=tab]'); if (tab) select(tab); });
+  root.querySelector('[role=tablist]').addEventListener('keydown', (event) => {
+    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+    const index = tabs.indexOf(document.activeElement);
+    const next = step ? (index + step + tabs.length) % tabs.length : { Home: 0, End: tabs.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    select(tabs[next], true);
+  });
+</script>
+<style>
+  .exhibits { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: clamp(2rem, 5vw, 6rem); }
+  .list { display: none; flex-direction: column; align-items: flex-start; }
+  .ready .list { display: flex; }
+  [role='tab'] { min-height: 2.9rem; padding: .3rem 0; font: 1.35rem/1.2 var(--display); color: var(--ash); text-align: left; transition: color .25s, translate .4s var(--ease); white-space: nowrap; }
+  [role='tab']:hover { color: var(--paper); }
+  [role='tab'][aria-selected='true'] { color: var(--monad); translate: .9rem; }
+  [role='tab'][aria-selected='true']::before { content: '('; margin-left: -.9rem; margin-right: .55rem; color: var(--paren); }
+  [role="tabpanel"] { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(16rem, 1fr); gap: 2rem clamp(2rem, 4vw, 4.5rem); }
+  [role="tabpanel"] + [role="tabpanel"] { margin-top: 6rem; }
+  .ready [role="tabpanel"] { display: none; margin: 0; }
+  .ready [role="tabpanel"].shown { display: grid; }
+  [role="tabpanel"] > :global(.code) { grid-column: 1; grid-row: 1 / span 2; }
+  .about { grid-column: 2; }
+  .about p { margin-top: 1rem; color: #cfd0ca; }
+  .run { grid-column: 2; align-self: start; padding-top: 1.3rem; border-top: 1px solid var(--line); font-size: .9rem; }
+  .run code { color: var(--ash); overflow-wrap: anywhere; }
+  .run pre { margin-top: .5rem; font-size: .9rem; color: var(--monad); white-space: pre-wrap; }
+  @media (prefers-reduced-motion: no-preference) {
+    .ready [role="tabpanel"].shown > :global(*) { animation: rise .7s var(--ease) both; }
+    .ready [role="tabpanel"].shown > .about { animation-delay: .06s; }
+    .ready [role="tabpanel"].shown > .run { animation-delay: .14s; }
+  }
+  .route { margin-top: clamp(5rem, 10vw, 9rem); }
+  ol { display: grid; grid-template-columns: repeat(5, 1fr); margin: 2.6rem 0; }
+  li { position: relative; padding: 1.6rem 1.4rem 0 0; border-top: 1px solid #4b504d; }
+  li::before { content: ''; position: absolute; left: 0; top: -.28rem; width: .5rem; height: .5rem; border-radius: 50%; background: var(--monad); }
+  li b { display: block; font: 400 1.5rem/1.2 var(--display); }
+  li span { display: block; margin-top: .4rem; color: var(--ash); font-size: 1rem; line-height: 1.4; }
+  .route > p { max-width: 44rem; }
+  @media (max-width: 70rem) {
+    [role="tabpanel"] { grid-template-columns: minmax(0, 1fr); }
+    [role="tabpanel"] > :global(.code), .about, .run { grid-column: 1; grid-row: auto; }
+    .about { order: -1; }
+  }
+  @media (max-width: 56rem) {
+    .exhibits { grid-template-columns: minmax(0, 1fr); }
+    .ready .list { flex-direction: row; gap: 1.6rem; overflow-x: auto; margin: 0 calc(-1 * var(--gutter)); padding: .4rem var(--gutter); scrollbar-width: none; }
+    ol { grid-template-columns: 1fr; border-left: 1px solid #4b504d; }
+    li { border: 0; padding: 0 0 1.5rem 1.4rem; }
+    li::before { left: -.28rem; top: .55rem; }
+  }
+</style>
