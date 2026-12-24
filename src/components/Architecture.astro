@@ -1,0 +1,164 @@
+---
+import { nodes, edges, journeys } from '../data/architecture.js';
+const at = { monad: [500, 130], obsidian: [820, 500], glemax: [180, 500] };
+const curves = {
+  'glemax-monad': { d: 'M214 420C250 300 320 200 418 160', label: [246, 268], end: 'end' },
+  'obsidian-monad': { d: 'M786 420C750 300 680 200 582 160', label: [754, 268], end: 'start' },
+  'glemax-obsidian': { d: 'M278 520C420 580 580 580 722 520', label: [500, 612], end: 'middle' },
+};
+const data = JSON.stringify({ nodes, edges, journeys });
+---
+<section id="architecture" class="floor" aria-labelledby="architecture-title">
+  <h2 id="architecture-title">One system</h2>
+  <p class="intro">Three repositories, linked at build time and running in one process. Choose a project, a connection, or follow something as it happens.</p>
+  <div class="layout">
+    <svg viewBox="0 0 1000 660" role="group" aria-label="How Monad, Obsidian and Glemax are connected">
+      <defs>
+        {Object.keys(nodes).map((id) => <marker id={`tip-${id}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1l7 4-7 4" fill="none" stroke="#a9aaa5" stroke-width="1.6" /></marker>)}
+      </defs>
+      {Object.entries(edges).map(([id, edge]) => (
+        <g class={`edge ${edge.from}`} data-part={id} role="button" tabindex="0" aria-label={edge.name} aria-pressed="false">
+          <path class="hit" d={curves[id].d} />
+          <path class="wire" d={curves[id].d} marker-end={`url(#tip-${edge.to})`} />
+          <path class="flow" d={curves[id].d} pathLength="100" />
+          <text x={curves[id].label[0]} y={curves[id].label[1]} text-anchor={curves[id].end}>{edge.short}</text>
+        </g>
+      ))}
+      {Object.entries(nodes).map(([id, node]) => (
+        <g class={`node ${id}`} data-part={id} role="button" tabindex="0" aria-label={`${node.name}, ${node.role}`} aria-pressed="false" transform={`translate(${at[id].join(' ')})`}>
+          <circle class="hit" r="98" />
+          <g class="mark">
+            {id === 'monad' && <g fill="none" stroke-linecap="round" stroke-width="6"><path d="M-34-62c-26 32-26 80 0 112M34-62c26 32 26 80 0 112" /><path d="M-15-40c-14 20-14 48 0 68M15-40c14 20 14 48 0 68" opacity=".6" /><circle cy="-6" r="5" fill="currentColor" stroke="none" /></g>}
+            {id === 'obsidian' && <g fill="none" stroke-width="3.4" stroke-linejoin="round"><path d="M-8-66L36-22 26 34-6 52-38 18-32-30z" /><path d="M-8-66L2-14 36-22M2-14L26 34M2-14L-14 14-32-30M-14 14L-6 52M-14 14L-38 18" opacity=".65" /></g>}
+            {id === 'glemax' && <g><path d="M-58-46h52M-58-22h34M-44 2h26M-44 26h44" stroke="#8b8d88" stroke-width="7" stroke-linecap="round" /><rect x="6" y="-8" width="16" height="30" fill="currentColor" class="caret" /></g>}
+          </g>
+          <text class="name" y="88" text-anchor="middle">{node.name}</text>
+          <text class="role" y="114" text-anchor="middle">{node.role}</text>
+        </g>
+      ))}
+    </svg>
+
+    <div class="panel">
+      <div class="journeys" role="group" aria-label="Follow an event">
+        {journeys.map(({ id, name }) => <button type="button" data-journey={id} aria-pressed="false">{name}</button>)}
+      </div>
+      <div class="detail" aria-live="polite">
+        <h3>{nodes.monad.name}, {nodes.monad.role}</h3>
+        <p>{nodes.monad.text}</p>
+        <p class="links"><a href={nodes.monad.links[0][1]}>{nodes.monad.links[0][0]}</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="plain">
+    <h3 class="sr">The connections in words</h3>
+    <ul>{Object.values(edges).map((edge) => <li><b>{edge.name}.</b> {edge.text}</li>)}</ul>
+  </div>
+  <script type="application/json" id="architecture-data" set:html={data} />
+</section>
+<script>
+  const root = document.querySelector('#architecture');
+  const { nodes, edges, journeys } = JSON.parse(document.querySelector('#architecture-data').textContent);
+  const parts = [...root.querySelectorAll('[data-part]')];
+  const buttons = [...root.querySelectorAll('[data-journey]')];
+  const detail = root.querySelector('.detail');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  root.classList.add('ready');
+
+  const make = (tag, text, className) => { const node = document.createElement(tag); node.textContent = text; if (className) node.className = className; return node; };
+  const light = (ids, picked) => {
+    root.classList.toggle('focused', ids.length > 0);
+    for (const part of parts) {
+      part.classList.toggle('lit', ids.includes(part.dataset.part));
+      part.setAttribute('aria-pressed', part.dataset.part === picked);
+    }
+  };
+  const press = (id) => { for (const button of buttons) button.setAttribute('aria-pressed', button.dataset.journey === id); };
+
+  let timer;
+  const stop = () => { clearTimeout(timer); press(null); };
+  const show = (id) => {
+    stop();
+    const node = nodes[id];
+    const item = node ?? edges[id];
+    const body = [make('h3', node ? `${node.name}, ${node.role}` : item.name), make('p', item.text)];
+    if (item.evidence) body.push(make('code', item.evidence));
+    const links = make('p', '', 'links');
+    for (const [name, url] of item.links) { const link = make('a', name); link.href = url; links.append(link); }
+    detail.replaceChildren(...body, links);
+    light(node ? [id, ...Object.keys(edges).filter((edge) => edge.split('-').includes(id))] : [id, item.from, item.to], id);
+  };
+  const follow = (id) => {
+    stop();
+    press(id);
+    const { name, steps } = journeys.find((journey) => journey.id === id);
+    const list = document.createElement('ol');
+    for (const [index, step] of steps.entries()) {
+      const button = make('button', step.text);
+      button.type = 'button';
+      button.addEventListener('click', () => { clearTimeout(timer); go(index, false); });
+      const item = document.createElement('li');
+      item.append(button);
+      list.append(item);
+    }
+    detail.replaceChildren(make('h3', name), list);
+    const go = (index, play) => {
+      [...list.children].forEach((item, at) => { item.classList.toggle('now', at === index); item.firstChild.toggleAttribute('aria-current', at === index); });
+      light(steps[index].at);
+      if (play && index + 1 < steps.length) timer = setTimeout(go, 2400, index + 1, true);
+    };
+    go(0, !calm.matches);
+  };
+
+  for (const part of parts) {
+    part.addEventListener('click', () => show(part.dataset.part));
+    part.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); show(part.dataset.part); } });
+  }
+  for (const button of buttons) button.addEventListener('click', () => follow(button.dataset.journey));
+</script>
+<style>
+  .intro { max-width: 38rem; margin-top: 1.6rem; font-size: 1.2rem; color: #cfd0ca; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(19rem, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; margin-top: 2rem; }
+  svg { width: 100%; height: auto; overflow: visible; }
+  svg [role='button'] { cursor: pointer; outline-offset: 0; }
+  .hit { fill: transparent; stroke: none; }
+  path.hit { fill: none; stroke: transparent; stroke-width: 46; }
+  .wire { fill: none; stroke: #6c706c; stroke-width: 2; transition: stroke .4s, stroke-width .4s; }
+  .flow { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 5 95; stroke-dashoffset: 5; opacity: 0; transition: opacity .4s; }
+  .mark { stroke: var(--accent); color: var(--accent); transition: scale .5s var(--ease); }
+  .mark rect, .mark circle { stroke: none; }
+  .node text { fill: var(--paper); stroke: none; }
+  .name { font: 36px var(--display); }
+  .role { font: 19px var(--text); fill: #b5b6b1 !important; }
+  .edge text { font: italic 27px var(--display); fill: #d0d1cc; }
+  .node, .edge { transition: opacity .4s; }
+  .focused .node:not(.lit) { opacity: .38; }
+  .focused .edge:not(.lit) { opacity: .3; }
+  .node:hover .mark { scale: 1.07; }
+  .edge:hover .wire, .lit .wire { stroke: var(--accent); stroke-width: 3; }
+  .lit .flow { opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .lit .flow { animation: flow 1.6s linear infinite; }
+    .caret { animation: blink 1.2s steps(1) infinite; }
+    @keyframes flow { from { stroke-dashoffset: 5; } to { stroke-dashoffset: -95; } }
+    @keyframes blink { 50% { opacity: 0; } }
+  }
+  svg [role='button']:focus-visible { outline: none; }
+  .node:focus-visible .hit { stroke: var(--accent); stroke-width: 2; }
+  .edge:focus-visible .wire { stroke: var(--paper); stroke-width: 5; }
+  .panel { min-height: 27rem; }
+  .journeys { display: none; flex-wrap: wrap; gap: .7rem; margin-bottom: 2.4rem; }
+  .ready .journeys { display: flex; }
+  .journeys button { min-height: 2.75rem; padding: .4rem 1.1rem; border: 1px solid #63665f; border-radius: 99px; }
+  .journeys button:hover { border-color: var(--paper); }
+  .journeys button[aria-pressed='true'] { background: var(--paper); color: var(--night); border-color: var(--paper); }
+  .detail :global(p) { margin-top: 1rem; color: #cfd0ca; }
+  .detail :global(code) { display: block; margin-top: 1.2rem; font-size: .9rem; color: var(--ash); word-spacing: .4em; }
+  .detail :global(ol) { margin-top: 1.4rem; border-left: 1px solid #4b504d; }
+  .detail :global(li button) { display: block; width: 100%; min-height: 2.75rem; padding: .5rem 0 .5rem 1.3rem; margin-left: -1px; border-left: 2px solid transparent; color: var(--ash); text-align: left; line-height: 1.45; transition: color .3s; }
+  .detail :global(li button:hover) { color: var(--paper); }
+  .detail :global(.now button) { border-left-color: var(--paper); color: var(--paper); }
+  .ready .plain { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 62rem) { .layout { grid-template-columns: minmax(0, 1fr); } .panel { min-height: 30rem; } }
+  @media (max-width: 40rem) { .name { font-size: 50px; } .role { font-size: 32px; transform: translateY(10px); } .edge text { font-size: 38px; } svg { margin: 1rem 0; } }
+</style>
