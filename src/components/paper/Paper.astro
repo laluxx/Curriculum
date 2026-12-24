@@ -1,0 +1,108 @@
+---
+// The printed curriculum: a sheet on screen, a clean A4 page on paper.
+import Base from '../../layouts/Base.astro';
+import { profile, documents } from '../../data/profile.js';
+import { summary, projects, languages } from '../../data/cv.js';
+import { work, contributions } from '../../data/work.js';
+const { short = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const document = documents[short ? 1 : 0];
+const other = documents[short ? 0 : 1];
+const shown = short ? work.slice(0, 5) : work;
+const plain = (url) => url.replace('https://', '').replace(/\/$/, '');
+---
+<Base class="paper" title={`${profile.name}, ${document.label.toLowerCase()}`} description={`${document.label} of ${profile.name}, ready to print.`}>
+  <nav aria-label="Curriculum">
+    <a href={base}>Back to the site</a>
+    <span><a href={`${base}${other.page}`}>{other.label}</a><a href={`${base}${document.file}`} download>Download PDF</a><button type="button">Print</button></span>
+  </nav>
+  <main class:list={{ short }}>
+    <header>
+      <div><h1>{profile.name}</h1><p>{profile.role}</p></div>
+      <address>{profile.place}<br /><a href={profile.github}>{plain(profile.github)}</a><br /><a href={profile.site}>{plain(profile.site)}</a></address>
+    </header>
+    <p class="summary">{summary}</p>
+
+    <section>
+      <h2>Projects</h2>
+      {projects.map((project) => (
+        <article>
+          <h3><a href={project.url}>{project.name}</a> <span>{project.what}</span></h3>
+          <p class="side">{project.kind}, since {project.since}</p>
+          <ul>{project.points.filter((point) => !short || point.short).map(({ text }) => <li>{text}</li>)}</ul>
+        </article>
+      ))}
+    </section>
+
+    <section>
+      <h2>Languages and tools</h2>
+      <dl>{languages.map(([name, text]) => <div><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
+    </section>
+
+    <section>
+      <h2>{short ? 'Selected other work' : 'Other work'}</h2>
+      <dl>{shown.map(({ name, text, kind, year, url }) => <div><dt><a href={url}>{name}</a></dt><dd>{text}. <i>{kind}, {year}</i></dd></div>)}</dl>
+    </section>
+
+    <section>
+      <h2>Open source contributions</h2>
+      {short
+        ? <p>Three Emacs packages accepted into MELPA: Crystal Point, EWM and Porg. Theme faces merged into the Doom Emacs themes.</p>
+        : <ul class="plain">{contributions.map(({ text, url }) => <li><a href={url}>{text}</a> <i>{plain(url)}</i></li>)}</ul>}
+    </section>
+  </main>
+</Base>
+<script>document.querySelector('nav button').addEventListener('click', () => print());</script>
+<style is:global>
+  @page { size: A4; margin: 15mm 17mm; }
+  html.paper { color-scheme: light; }
+  .paper body { background: #d9d8d3; color: #17181a; font-size: 10.2pt; line-height: 1.42; }
+  .paper nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1.5rem; max-width: 210mm; margin: 0 auto; padding: 1rem 1.25rem; font-size: 1rem; }
+  .paper nav span { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; }
+  .paper nav a, .paper nav button { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0; text-decoration: underline; text-underline-offset: .22em; text-decoration-thickness: 1px; }
+  .paper main { max-width: 210mm; margin: 0 auto 3rem; padding: 15mm 17mm; background: #fff; box-shadow: 0 .5rem 3rem rgb(0 0 0 / .13); }
+  .paper a { text-decoration-color: #9a9b97; }
+  .paper :focus-visible { outline-color: #17181a; }
+  .paper header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1rem 2rem; }
+  .paper h1 { font-size: 31pt; letter-spacing: -.03em; line-height: 1; }
+  .paper header p { margin-top: 1.6mm; font: italic 13pt/1.2 var(--display); }
+  .paper address { font-style: normal; text-align: right; line-height: 1.5; }
+  .paper .summary { margin-top: 6mm; font-size: 10.8pt; }
+  .paper section { margin-top: 6mm; }
+  .paper h2 { padding-bottom: 1.2mm; border-bottom: .3mm solid #17181a; font-size: 15.5pt; letter-spacing: -.01em; line-height: 1.15; break-after: avoid; }
+  .paper article { display: grid; grid-template-columns: 1fr auto; gap: 0 6mm; margin-top: 3.4mm; break-inside: avoid; }
+  .paper h3 { font: 700 12.5pt/1.25 var(--display); letter-spacing: 0; }
+  .paper h3 a { text-decoration: none; }
+  .paper h3 span { font-weight: 400; font-style: italic; }
+  .paper .side { align-self: baseline; color: #55575a; text-align: right; font-size: 9.4pt; }
+  .paper article ul { grid-column: 1 / -1; list-style: none; margin-top: 1mm; }
+  .paper article li { position: relative; padding-left: 4.2mm; margin-top: .9mm; }
+  .paper article li::before { content: ''; position: absolute; left: 0; top: .68em; width: 2.2mm; border-top: .3mm solid #17181a; }
+  .paper dl { margin-top: 2.4mm; break-inside: avoid; }
+  .paper dl div { display: grid; grid-template-columns: 38mm 1fr; gap: 0 4mm; padding: .55mm 0; break-inside: avoid; }
+  .paper dt { font-weight: 650; }
+  .paper dt a { text-decoration: none; }
+  .paper dd i, .paper .plain i { color: #55575a; font-style: normal; }
+  .paper .plain { margin-top: 2.4mm; }
+  .paper .plain li { padding: .45mm 0; }
+  .paper section > p { margin-top: 2.4mm; }
+  .paper .short { font-size: 9.5pt; line-height: 1.38; }
+  .paper .short .summary { margin-top: 4.5mm; font-size: 10pt; }
+  .paper .short section { margin-top: 4.4mm; }
+  .paper .short article { margin-top: 2.6mm; }
+  @media screen and (max-width: 48rem) {
+    .paper body { font-size: 1rem; }
+    .paper main { padding: 2rem 1.25rem; font-size: 1rem !important; }
+    .paper address { text-align: left; }
+    .paper address a { display: inline-block; padding: .3rem 0; }
+    .paper article { grid-template-columns: 1fr; }
+    .paper .side { text-align: left; font-size: .95rem; }
+    .paper dl div { grid-template-columns: 1fr; padding: .4rem 0; }
+    .paper .plain li { overflow-wrap: anywhere; padding: .4rem 0; }
+  }
+  @media print {
+    .paper body { background: #fff; }
+    .paper nav { display: none; }
+    .paper main { max-width: none; margin: 0; padding: 0; box-shadow: none; }
+  }
+</style>
