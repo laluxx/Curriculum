@@ -1,0 +1,29 @@
+---
+import { work, contributions } from '../data/work.js';
+---
+<section id="work" class="floor" aria-labelledby="work-title">
+  <h2 id="work-title">Other work</h2>
+  <ul class="list">
+    {work.map(({ name, url, text, kind, year }) => (
+      <li><a href={url}><b>{name}</b><span>{text}</span><i>{kind}, {year}</i></a></li>
+    ))}
+  </ul>
+  <div class="open">
+    <h3>Accepted elsewhere</h3>
+    <ul>{contributions.map(({ text, url }) => <li><a href={url}>{text}</a></li>)}</ul>
+  </div>
+  <p class="all"><a href="https://github.com/laluxx?tab=repositories">All repositories on GitHub</a></p>
+</section>
+<style>
+  .list { margin-top: clamp(2.5rem, 5vw, 4.5rem); border-top: 1px solid var(--line); }
+  .list a { display: grid; grid-template-columns: 14rem 1fr auto; gap: 1.5rem; align-items: baseline; padding: 1rem 0; border-bottom: 1px solid var(--line); text-decoration: none; transition: padding .4s var(--ease); }
+  .list a:hover { padding-left: 1rem; }
+  .list b { font: 400 1.6rem/1.2 var(--display); }
+  .list span { color: #cfd0ca; }
+  .list i { font-style: normal; color: var(--ash); }
+  .open { display: grid; grid-template-columns: 14rem 1fr; gap: 1.5rem; margin-top: clamp(3rem, 6vw, 5rem); }
+  .open h3 { font-size: 1.6rem; }
+  .open li { padding: .25rem 0; }
+  .all { margin-top: 2.5rem; }
+  @media (max-width: 52rem) { .list a { grid-template-columns: 1fr; gap: .2rem; } .open { grid-template-columns: 1fr; } }
+</style>

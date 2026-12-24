@@ -1,0 +1,47 @@
+---
+import { languages } from '../data/languages.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<section id="languages" class="floor" aria-labelledby="languages-title">
+  <h2 id="languages-title">Languages</h2>
+  <p class="intro">First the five behind most of my work, then the others I have used. Each one leads to the code.</p>
+  {[['main', languages.main], ['used', languages.used]].map(([group, list]) => (
+    <ul class={`wall ${group}`}>
+      {list.map(({ name, logo, where, url, mono, wide }) => {
+        const Tag = url ? 'a' : 'div';
+        return (
+          <li>
+            <Tag href={url} class="item">
+              <img src={`${base}logos/${logo}.svg`} alt="" width="96" height="96" loading="lazy" decoding="async" class:list={[{ mono, wide }, logo === 'bash' && 'bash']} />
+              <b>{name}</b>
+              <span>{where}</span>
+            </Tag>
+          </li>
+        );
+      })}
+    </ul>
+  ))}
+  <h3>Libraries, interfaces and tools</h3>
+  <p class="tools">{languages.tools.join(', ')}.</p>
+</section>
+<style>
+  .intro { max-width: 36rem; margin-top: 1.6rem; font-size: 1.2rem; color: #cfd0ca; }
+  .wall { display: grid; }
+  .main { grid-template-columns: repeat(5, 1fr); gap: 2rem; margin-top: clamp(3rem, 7vw, 6rem); }
+  .used { grid-template-columns: repeat(5, 1fr); gap: 3.6rem 2rem; margin-top: clamp(4rem, 8vw, 7rem); padding-top: clamp(3rem, 6vw, 5rem); border-top: 1px solid var(--line); }
+  .item { display: block; text-decoration: none; }
+  img { width: auto; height: 3.6rem; max-width: 7rem; object-fit: contain; object-position: left; transition: translate .5s var(--ease); }
+  .main img { height: clamp(4.5rem, 8.5vw, 8rem); max-width: 100%; }
+  .mono { filter: brightness(0) invert(.92); }
+  .bash { filter: brightness(2.7); }
+  .wide { filter: invert(1); mix-blend-mode: screen; }
+  a.item:hover img { translate: 0 -.4rem; }
+  a.item:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+  b { display: block; margin-top: 1.1rem; font: 400 1.35rem/1.2 var(--display); }
+  .main b { font-size: 1.9rem; }
+  span { display: block; margin-top: .3rem; max-width: 15rem; color: var(--ash); font-size: .97rem; line-height: 1.4; }
+  h3 { margin-top: clamp(4rem, 8vw, 7rem); }
+  .tools { max-width: 50rem; margin-top: 1rem; color: #cfd0ca; font-size: 1.15rem; }
+  @media (max-width: 62rem) { .main, .used { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 40rem) { .main, .used { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.4rem 1.2rem; } .main img { height: 4.6rem; } }
+</style>
