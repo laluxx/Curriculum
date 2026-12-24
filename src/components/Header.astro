@@ -1,0 +1,45 @@
+---
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const links = [['Monad', 'monad'], ['Obsidian', 'obsidian'], ['Glemax', 'glemax'], ['Architecture', 'architecture'], ['Languages', 'languages'], ['Curriculum', 'curriculum']];
+---
+<header>
+  <a class="name" href={base}>Lorenzo Addamo</a>
+  <nav aria-label="Sections">
+    <button type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+    <ul id="menu">{links.map(([name, id]) => <li><a href={`${base}#${id}`}>{name}</a></li>)}</ul>
+  </nav>
+</header>
+<script>
+  const header = document.querySelector('header');
+  const button = header.querySelector('button');
+  const set = (open) => { button.setAttribute('aria-expanded', open); header.classList.toggle('open', open); };
+  button.addEventListener('click', () => set(button.getAttribute('aria-expanded') !== 'true'));
+  header.querySelector('ul').addEventListener('click', () => set(false));
+  addEventListener('keydown', (event) => { if (event.key === 'Escape' && header.classList.contains('open')) { set(false); button.focus(); } });
+  // Mark the section being read.
+  const links = new Map([...header.querySelectorAll('li a')].map((link) => [link.hash.slice(1), link]));
+  const watcher = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (isIntersecting) links.get(target.id)?.setAttribute('aria-current', 'true');
+      else links.get(target.id)?.removeAttribute('aria-current');
+    }
+  }, { rootMargin: '-50% 0px -50% 0px' });
+  for (const id of links.keys()) { const section = document.getElementById(id); if (section) watcher.observe(section); }
+</script>
+<style>
+  header { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 2rem; padding: .6rem var(--gutter); background: linear-gradient(rgb(11 12 13 / .92), rgb(11 12 13 / .72) 60%, transparent); }
+  a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
+  .name { font: 1.3rem var(--display); }
+  ul { display: flex; gap: clamp(1rem, 2.2vw, 2rem); font-size: .97rem; }
+  li a { color: #c5c6c1; }
+  li a:hover, li a[aria-current] { color: var(--paper); }
+  li a[aria-current] { text-decoration: underline; text-decoration-color: currentColor; }
+  button { display: none; min-height: 2.75rem; padding: 0 .25rem; }
+  @media (max-width: 56rem) {
+    button { display: block; }
+    ul { display: none; position: absolute; inset: 100% 0 auto; flex-direction: column; gap: 0; padding: .5rem var(--gutter) 1.5rem; background: var(--night); border-bottom: 1px solid var(--line); font-size: 1.2rem; }
+    li a { width: 100%; min-height: 3rem; }
+    .open { background: var(--night); }
+    .open ul { display: flex; }
+  }
+</style>

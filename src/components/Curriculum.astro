@@ -1,0 +1,30 @@
+---
+import { documents, profile } from '../data/profile.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<section id="curriculum" aria-labelledby="curriculum-title">
+  <div class="room" data-room="end">
+    <h2 id="curriculum-title">Curriculum</h2>
+    <p class="lead">The same facts on paper, to read, save or print.</p>
+    <ul>
+      {documents.map(({ file, page, label, note }) => (
+        <li><b>{label}</b><span>{note}</span><a href={`${base}${file}`} download>Download PDF</a><a href={`${base}${page}`}>Open and print</a></li>
+      ))}
+    </ul>
+    <p class="contact">To reach me, write on <a href={profile.github}>GitHub</a>.</p>
+    <footer>
+      <p>Set in Computer Modern, Hanken Grotesk and Julia Mono. Logos belong to their projects.</p>
+      <p><a href="https://github.com/laluxx/Curriculum">Source of this site</a></p>
+    </footer>
+  </div>
+</section>
+<style>
+  .room ul { margin-top: 2.6rem; max-width: 52rem; border-top: 1px solid #4b504d; }
+  li { display: grid; grid-template-columns: 1.4fr 1fr auto auto; gap: 1rem 2rem; align-items: center; min-height: 4.2rem; border-bottom: 1px solid #4b504d; }
+  li b { font: 400 1.5rem/1.2 var(--display); }
+  li span { color: #c5c6c1; }
+  li a, footer a, .contact a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  .contact { margin-top: 1.8rem; font-size: 1.2rem; }
+  footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 2rem; margin-top: 4rem; color: #b5b6b1; font-size: .97rem; }
+  @media (max-width: 48rem) { li { grid-template-columns: 1fr 1fr; gap: 0 1rem; padding: 1rem 0; } }
+</style>

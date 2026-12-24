@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Monad from '../components/Monad.astro';
+import Obsidian from '../components/Obsidian.astro';
+import Glemax from '../components/Glemax.astro';
+import Architecture from '../components/Architecture.astro';
+import Languages from '../components/Languages.astro';
+import Work from '../components/Work.astro';
+import Curriculum from '../components/Curriculum.astro';
+---
+<Base title="Lorenzo Addamo, systems programmer and language designer" description="Interactive curriculum of Lorenzo Addamo: the Monad programming language, the Obsidian engine and the Glemax editor.">
+  <a class="skip" href="#monad">Skip to the work</a>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <Header />
+  <main>
+    <Hero /><Monad /><Obsidian /><Glemax /><Architecture /><Languages /><Work /><Curriculum />
+  </main>
+  <noscript><style is:inline>.still { display: block !important; } #stage { display: none; }</style></noscript>
+</Base>
+<script>
+  // Text first: the 3D stage loads once the page is idle. Without a GPU, still
+  // pictures of the sculptures take its place (?stage=always overrides that).
+  const canvas = document.querySelector('#stage');
+  const hasGpu = () => {
+    const probe = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
+    if (!probe) return false;
+    const info = probe.getExtension('WEBGL_debug_renderer_info');
+    const name = String(probe.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : probe.RENDERER));
+    probe.getExtension('WEBGL_lose_context')?.loseContext();
+    return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
+  };
+  const start = async () => {
+    try {
+      if (!location.search.includes('stage=always') && !hasGpu()) throw new Error('no GPU');
+      const { mount } = await import('../scripts/stage.js');
+      mount(canvas);
+      canvas.classList.add('on');
+    } catch (error) {
+      console.info('Showing still sculptures:', error.message);
+      canvas.remove();
+      document.documentElement.classList.add('flat');
+    }
+  };
+  if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 800 }); else setTimeout(start, 200);
+</script>
+<style is:global>
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s; }
+  #stage.on { opacity: 1; }
+  main { position: relative; }
+  .still { display: none; }
+  .flat .still { display: block; }
+  .room > .still { position: absolute; z-index: -1; right: calc(var(--gutter) + 2vw); top: 50%; translate: 0 -50%; height: 64svh; width: auto; max-width: 42vw; object-fit: contain; }
+  .hero .still { height: min(36svh, 22rem); width: 100%; object-fit: contain; }
+  @media (max-aspect-ratio: 17/20) {
+    .room > .still { top: 5rem; right: 50%; translate: 50% 0; height: 30svh; max-width: 80vw; }
+    .hero .still { height: 9rem; }
+  }
+</style>

@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Base title="Page not found, Lorenzo Addamo" description="This page does not exist.">
+  <Header />
+  <main class="room"><h1>Unbound name</h1><p class="lead">There is no page at this address. <a href={base}>Go to the start</a></p></main>
+</Base>
+<style>h1 { font-size: clamp(3rem, 9vw, 7rem); }</style>
