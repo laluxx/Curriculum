@@ -2,6 +2,7 @@
 import Still from './Still.astro';
 import Code from './Code.astro';
 import Notation from './Notation.astro';
+import Infer from './Infer.astro';
 import { exhibits } from '../data/monad.js';
 ---
 <section id="monad" class="monad" aria-labelledby="monad-title">
@@ -34,6 +35,8 @@ import { exhibits } from '../data/monad.js';
         ))}
       </div>
     </div>
+
+    <Infer />
 
     <figure class="route settle">
       <figcaption><h3>From source to machine code</h3></figcaption>

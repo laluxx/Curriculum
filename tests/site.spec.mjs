@@ -6,6 +6,9 @@ import { languages } from '../src/data/languages.js';
 import { documents, museum } from '../src/data/profile.js';
 import editions from '../src/data/editions.json' with { type: 'json' };
 import { surfaces } from '../src/data/sound.js';
+import { walk } from '../src/data/engine.js';
+import { edges } from '../src/data/architecture.js';
+import { infer, read } from '../src/scripts/hm.js';
 
 const pages = ['', 'cv/', 'cv/one-page/', '404.html'];
 
@@ -19,6 +22,7 @@ for (const path of pages) {
     await page.goto(path);
     await page.evaluate(async () => {
       for (let y = 0; y < document.body.scrollHeight; y += innerHeight) { scrollTo(0, y); await new Promise(requestAnimationFrame); }
+      for (const image of document.images) image.loading = 'eager'; // also those a strip keeps to its side
       await Promise.all([...document.images].filter((image) => image.checkVisibility()).map((image) => image.decode()));
       scrollTo(0, 0);
     });
@@ -64,7 +68,8 @@ test('the page is complete without JavaScript', async ({ browser, baseURL }) => 
   await page.goto(baseURL);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Lorenzo Addamo');
   for (const { title } of exhibits) await expect(page.getByRole('heading', { name: title })).toBeVisible();
-  await expect(page.locator('.plain li')).toHaveCount(3);
+  await expect(page.locator('.plain li')).toHaveCount(Object.keys(edges).length);
+  await expect(page.getByAltText(walk.at(-1)[2])).toBeVisible();
   await context.close();
 });
 
@@ -123,6 +128,7 @@ test('the museum loads only when asked', async ({ page }) => {
 test('the diagram answers to pointer and keyboard', async ({ page }) => {
   await page.goto('');
   const detail = page.locator('#architecture .detail');
+  await expect(detail.getByRole('heading')).toHaveText('XOS, the system');
   await page.getByRole('button', { name: 'Glemax, the editor' }).click();
   await expect(detail.getByRole('heading')).toHaveText('Glemax, the editor');
   await page.getByRole('button', { name: 'Obsidian is scripted in Monad' }).focus();
@@ -132,6 +138,115 @@ test('the diagram answers to pointer and keyboard', async ({ page }) => {
   await expect(detail.getByRole('listitem')).toHaveCount(5);
   await detail.getByRole('button').last().click();
   await expect(detail.locator('.now')).toContainText('render plan');
+});
+
+test('Obsidian draws Glemax, and everything leads to XOS', async ({ page }) => {
+  await page.goto('');
+  // The arrowhead is at the end of the path: it must be nearer to where the edge leads.
+  const ends = await page.locator('#architecture .edge').evaluateAll((all) => all.map((edge) => {
+    const wire = edge.querySelector('.wire'), tip = wire.getPointAtLength(wire.getTotalLength());
+    const near = [...document.querySelectorAll('#architecture .node')].map((node) => { const { e, f } = node.transform.baseVal.consolidate().matrix; return [Math.hypot(e - tip.x, f - tip.y), node.dataset.part]; }).sort((a, b) => a[0] - b[0]);
+    return [edge.dataset.part, near[0][1]];
+  }));
+  for (const [id, to] of ends) expect(to).toBe(edges[id].to);
+  expect(edges['obsidian-glemax']).toMatchObject({ from: 'obsidian', to: 'glemax', short: 'draws' });
+  expect(ends.filter(([, to]) => to === 'xos')).toHaveLength(3);
+});
+
+test('types are inferred as Hindley and Milner would', () => {
+  const typed = (text) => infer(read(text)).type;
+  expect(typed('(lambda (f g x) (f (g x)))')).toBe('(a -> b) -> (c -> a) -> c -> b');
+  expect(typed('(lambda (f x) (f (f x)))')).toBe('(a -> a) -> a -> a');
+  expect(typed('(with [id (lambda (x) x)] (if (id True) (id 1) 2))')).toBe('Int');
+  expect(typed('(lambda (x) (with [k (lambda (y) x)] (k 1)))')).toBe('a -> a');
+  expect(typed('(lambda (x) (x x))')).toBeNull();
+  expect(typed('(+ 1 "two")')).toBeNull();
+  expect(typed('(lambda (f) (+ (f 1) (length (f True))))')).toBeNull(); // an argument has one type only
+  expect(() => read('(+ 1')).toThrow('A parenthesis is still open.');
+});
+
+test('the inference shows its result and its mistakes', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('');
+  await page.locator('#infer').scrollIntoViewIfNeeded();
+  const box = page.locator('#infer'), answer = box.locator('.answer');
+  await expect(answer).toContainText('(a -> b) -> (c -> a) -> c -> b');
+  await box.getByRole('button', { name: 'a paradox' }).click();
+  await expect(answer).toContainText('contain itself');
+  await box.getByRole('textbox').fill('(lambda (n) (< n 3))');
+  await expect(answer).toContainText('Int -> Bool');
+});
+
+test('the walk opens one room after another, and is a plain gallery without motion', async ({ page }) => {
+  await page.goto('');
+  const rooms = page.locator('[data-walk] figure');
+  await expect(rooms).toHaveCount(walk.length);
+  const go = (share) => page.locator('[data-walk]').evaluate((root, share) => scrollTo({ top: root.getBoundingClientRect().top + scrollY + (root.offsetHeight - innerHeight) * share, behavior: 'instant' }), share);
+  for (const index of [0, 3, walk.length - 1]) {
+    await go(index / (walk.length - 1));
+    await expect.poll(() => rooms.evaluateAll((all) => all.map((room) => room.style.visibility === 'visible' && room.style.clipPath === 'none' && Number(room.querySelector('figcaption').style.opacity) > .9))).toEqual(walk.map((_, i) => i === index));
+  }
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(page.locator('[data-walk].going')).toHaveCount(0);
+  for (const room of [rooms.first(), rooms.last()]) { await room.scrollIntoViewIfNeeded(); await expect(room.locator('figcaption')).toBeVisible(); }
+});
+
+test('soft world and water are pictures where there is no GPU', async ({ page }) => {
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
+  await page.goto('');
+  for (const id of ['soft', 'water']) {
+    await page.locator(`#${id}`).scrollIntoViewIfNeeded();
+    await expect(page.locator(`#${id}.unlit .still-frame`)).toBeVisible();
+    await expect(page.locator(`#${id} .desk`)).toBeHidden();
+  }
+});
+
+test('the soft world takes what is thrown and gives it back', async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 480, height: 420 }); // small, as this may be drawn without a GPU
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('?stage=always');
+  const soft = page.locator('#soft');
+  await soft.locator('.desk').scrollIntoViewIfNeeded();
+  await soft.locator('canvas').evaluate((canvas) => canvas.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  await expect(soft.locator('canvas[data-ready]')).toBeAttached({ timeout: 60_000 });
+  const first = Number(await soft.getAttribute('data-edits'));
+  await soft.locator('canvas').press('Enter');
+  await expect(soft).toHaveAttribute('data-edits', String(first + 1), { timeout: 60_000 });
+  await soft.getByRole('button', { name: 'Take it back' }).evaluate((button) => button.click());
+  await expect(soft).toHaveAttribute('data-edits', String(first));
+});
+
+test('the water is the engine’s: it keeps its volume, sorts waves by length and floats a ball', async () => {
+  const { sin, cos, exp, tanh, pow } = Math;
+  const { instance: { exports: pool } } = await WebAssembly.instantiate(await readFile(new URL('../src/wasm/water.wasm', import.meta.url)), { math: { sin, cos, exp, tanh, pow } });
+  expect(pool.open(8, 7, 1.2, 256, 128)).toBe(1);
+  pool.place(0, 1, .6, 0, .25, 300);
+  pool.strike(0, 0, .15, -2);
+  for (let i = 0; i < 360; i += 1) pool.step(1 / 60);
+  const cells = new Float32Array(pool.memory.buffer, pool.cells(), 256 * 128 * 4);
+  let mean = 0, most = 0;
+  for (let i = 0; i < cells.length; i += 4) { mean += cells[i] / (cells.length / 4); most = Math.max(most, Math.abs(cells[i])); }
+  expect(Math.abs(mean)).toBeLessThan(1e-5);
+  expect(most).toBeGreaterThan(1e-4);
+  expect(most).toBeLessThan(.5);
+  const [, height, , , , , , , sunk] = new Float32Array(pool.memory.buffer, pool.balls(), 9);
+  expect(Math.abs(height)).toBeLessThan(.25);
+  expect(sunk).toBeCloseTo(.3, 0); // Archimedes: as much under as it is heavy
+  // Deep water: four times the length, twice the speed. A bubble of 3.26 mm sings at 1 kHz.
+  expect(pool.pace(1.2) / pool.pace(.3)).toBeCloseTo(2, 1);
+  expect(pool.note(.00326)).toBeGreaterThan(980);
+  expect(pool.note(.00326)).toBeLessThan(1030);
+});
+
+test('the curriculum is there for machines too', async ({ page, request }) => {
+  const resume = await (await request.get('resume.json')).json();
+  expect(resume.basics.name).toBe('Lorenzo Addamo');
+  expect(resume.projects.slice(0, 4).map(({ name }) => name)).toEqual(['Monad', 'Obsidian', 'Glemax', 'XOS']);
+  expect(JSON.stringify(resume)).not.toMatch(/@[a-z]+\.[a-z]/i); // contact details stay private
+  await page.goto('');
+  const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())['@graph'];
+  expect(graph.map((item) => item['@type'])).toContain('ProfilePage');
 });
 
 test('the rope follows every edit and reports its tree', async ({ page }) => {
@@ -148,7 +263,7 @@ test('the rope follows every edit and reports its tree', async ({ page }) => {
   await expect(facts).toHaveText('Empty. Type something.');
   await field.fill('One😀');
   await expect(facts).toHaveText(/^4 characters in 1 piece\./);
-  await page.getByRole('button', { name: 'Start over' }).click();
+  await page.locator('#rope').getByRole('button', { name: 'Start over' }).click();
   await expect(field).toHaveValue('A rope keeps a long text in small pieces.');
 });
 
@@ -179,6 +294,13 @@ test('the downloads are real A4 documents of the promised length', async ({ requ
   };
   expect(await count(documents[0].file)).toBe(2);
   expect(await count(documents[1].file)).toBe(1);
+});
+
+test('a jump arrives even if the page changes height on the way', async ({ page }) => {
+  await page.goto('');
+  await page.evaluate(() => addEventListener('scroll', () => { if (scrollY > 1500) document.querySelector('#brief').style.paddingBottom = '1200px'; }));
+  await page.locator('.hero a[href="#glemax"]').click();
+  await expect.poll(() => page.evaluate(() => Math.abs(document.querySelector('#glemax').getBoundingClientRect().top - 64)), { timeout: 10_000 }).toBeLessThan(9);
 });
 
 test('the menu works on small screens', async ({ page, isMobile }) => {

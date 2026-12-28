@@ -1,39 +1,27 @@
 ---
 import Still from './Still.astro';
 import Museum from './Museum.astro';
-const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+import Walk from './Walk.astro';
 const parts = [
-  ['Geometry', 'Mesh and task shaders, meshlet culling and bindless textures. Skinned and morphing models come in through glTF.'],
-  ['Light', 'Physically based materials with image-based lighting, cascaded shadows that soften with distance, and light through glass, cloth and thin leaves.'],
-  ['Picture', 'An HDR chain with haze, bloom, depth of field and tone mapping, and skylight baked into a volume for interiors.'],
-  ['Sound', 'Footsteps and impacts are synthesised from the material you touch: its hardness, roughness, size and shape. Sources can use Steam Audio for occlusion and reverberation.'],
-  ['Physics', 'Rigid bodies on Jolt, and a character that walks, crouches and climbs stairs.'],
-  ['Editor', 'Scene graph, gizmos, inspector, mesh editing and animation, inside the same window as the running scene.'],
-];
-const stills = [
-  ['meadow', 'A hill of tall grass with stepping stones, a wooden lamp post and a white blob sculpture.', 'Every blade of grass is geometry'],
-  ['glass', 'Two carved dragons, one amber and one clear, and a chess set in a sunlit room.', 'Glass that absorbs with thickness'],
-  ['objects', 'A bellows camera on a tripod, a fish on a plinth and a red car in a white room.', 'The objects hall, lit by sun and sky'],
+  ['Geometry', 'Task shaders reject clusters that are out of view, facing away, or hidden behind the last frame. Mesh shaders draw the rest, and grass takes the same route, blade by blade.'],
+  ['Light', 'Physically based materials with image-based lighting, lacquer and brushed metal, cascaded shadows that soften with distance, and sunlight that takes on the colour of the glass it passes.'],
+  ['Picture', 'Reflections traced through the last frame, an HDR chain with haze, bloom, depth of field and tone mapping, and skylight baked into a volume for interiors.'],
+  ['Water', 'Pools solved in frequencies, seas from a wind-driven spectrum that break on the shore, caustics through the real waves, and tanks of up to a hundred thousand particles.'],
+  ['Physics', 'Rigid bodies on Jolt that float, shatter and sink, and a character that walks, crouches, climbs and swims.'],
+  ['Editor', 'Scene graph, gizmos, inspector, mesh editing and animation, inside the same window as the running scene. Every property has a name in Monad.'],
 ];
 ---
 <section id="obsidian" class="obsidian" aria-labelledby="obsidian-title">
   <div class="room" data-room="obsidian">
     <Still of="obsidian" />
     <h2 id="obsidian-title">Obsidian</h2>
-    <p class="lead">My native graphics engine, written in C23 on Vulkan 1.3. It renders, simulates, sounds and edits, and it is programmed live in Monad.</p>
+    <p class="lead">My native graphics engine, written in C23 on Vulkan 1.3. It draws, simulates and sounds a world, and lets you rewrite it in Monad while you stand in it.</p>
   </div>
   <div class="floor">
-    <Museum />
+    <Walk />
     <dl>{parts.map(([name, text]) => <div class="settle"><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
-    <div class="stills">
-      {stills.map(([file, alt, caption]) => (
-        <figure class={file}>
-          <img src={`${base}img/museum-${file}.webp`} srcset={`${base}img/museum-${file}-960.webp 960w, ${base}img/museum-${file}.webp 1920w`} sizes={file === 'meadow' ? '100vw' : '(max-width: 48rem) 100vw, 50vw'} width="1920" height="1080" loading="lazy" decoding="async" alt={alt} />
-          <figcaption>{caption}</figcaption>
-        </figure>
-      ))}
-    </div>
-    <p class="status"><strong>Where it stands.</strong> The pictures above are frames from the native engine. The museum in the browser is a WebGL 2 edition that shares its models, layout and baked light. The engine runs on Linux and needs a GPU with mesh shaders. <a href="https://github.com/laluxx/obsidian">Read the engine on GitHub</a></p>
+    <Museum />
+    <p class="status"><strong>Where it stands.</strong> The rooms above are frames from the native engine, which runs on Linux and needs a GPU with mesh shaders. The museum in the browser is an earlier, smaller edition in WebGL 2. Reflections see only what is on screen, with baked light for the rest; there is no ray tracing. Monad reaches part of the engine so far. <a href="https://github.com/laluxx/obsidian">Read the engine on GitHub</a></p>
   </div>
 </section>
 <style>
@@ -41,10 +29,6 @@ const stills = [
   dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3.2rem clamp(2rem, 4vw, 4.5rem); margin: clamp(4rem, 8vw, 7.5rem) 0; }
   dt { font: 1.75rem/1.2 var(--display); color: var(--obsidian); }
   dd { margin-top: .6rem; color: #cfd0ca; }
-  .stills { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 2vw, 2rem); }
-  .stills img { width: 100%; }
-  .meadow { grid-column: 1 / -1; }
-  figcaption { margin-top: .7rem; color: var(--ash); font-size: 1rem; }
   @media (max-width: 62rem) { dl { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 40rem) { dl, .stills { grid-template-columns: 1fr; } dl { gap: 2rem; } }
+  @media (max-width: 40rem) { dl { grid-template-columns: 1fr; } dl { gap: 2rem; } }
 </style>

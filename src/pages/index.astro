@@ -8,7 +8,9 @@ import Sound from '../components/Sound.astro';
 import Palette from '../components/Palette.astro';
 import Glemax from '../components/Glemax.astro';
 import Rope from '../components/Rope.astro';
-import Architecture from '../components/Architecture.astro';
+import Soft from '../components/Soft.astro';
+import Water from '../components/Water.astro';
+import Brief from '../components/Brief.astro';
 import Xos from '../components/Xos.astro';
 import Languages from '../components/Languages.astro';
 import Work from '../components/Work.astro';
@@ -19,26 +21,19 @@ import Curriculum from '../components/Curriculum.astro';
   <canvas id="stage" aria-hidden="true"></canvas>
   <Header />
   <main>
-    <Hero /><Monad /><Obsidian /><Sound /><Glemax /><Rope /><Architecture /><Xos /><Languages /><Work /><Curriculum />
+    <Hero /><Brief /><Monad /><Obsidian /><Soft /><Water /><Sound /><Glemax /><Rope /><Xos /><Languages /><Work /><Curriculum />
   </main>
   <Palette />
   <noscript><style is:inline>.still { display: block !important; } #stage { display: none; }</style></noscript>
 </Base>
 <script>
+  import { hasGpu } from '../scripts/gl.js';
   // Text first: the 3D stage loads once the page is idle. Without a GPU, still
   // pictures of the sculptures take its place (?stage=always overrides that).
   const canvas = document.querySelector('#stage');
-  const hasGpu = () => {
-    const probe = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true });
-    if (!probe) return false;
-    const info = probe.getExtension('WEBGL_debug_renderer_info');
-    const name = String(probe.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : probe.RENDERER));
-    probe.getExtension('WEBGL_lose_context')?.loseContext();
-    return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
-  };
   const start = async () => {
     try {
-      if (!location.search.includes('stage=always') && !hasGpu()) throw new Error('no GPU');
+      if (!hasGpu()) throw new Error('no GPU');
       const { mount } = await import('../scripts/stage.js');
       mount(canvas);
       canvas.classList.add('on');
@@ -46,9 +41,25 @@ import Curriculum from '../components/Curriculum.astro';
       console.info('Showing still sculptures:', error.message);
       canvas.remove();
       document.documentElement.classList.add('flat');
+      // Decided at once, so that nothing changes height while someone scrolls past.
+      if (!hasGpu()) for (const id of ['soft', 'water']) document.getElementById(id).classList.add('unlit');
     }
   };
   if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 800 }); else setTimeout(start, 200);
+  // A jump inside the page aims at where the target was when it began. If the page has
+  // moved meanwhile, finish the last step.
+  document.addEventListener('click', (event) => {
+    const hash = event.target.closest('a[href^="#"]')?.hash, target = hash && document.getElementById(hash.slice(1));
+    if (!target) return;
+    const stop = new AbortController(), { signal } = stop;
+    for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown']) addEventListener(type, () => stop.abort(), { signal, passive: true });
+    addEventListener('scrollend', () => {
+      stop.abort();
+      const off = target.getBoundingClientRect().top - parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+      const end = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      if (Math.abs(off) > 8 && !(end && off > 0)) target.scrollIntoView();
+    }, { signal });
+  });
 </script>
 <style is:global>
   #stage { position: fixed; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s; }

@@ -25,6 +25,10 @@ In `public/logos/`. The marks belong to their projects and are used only to name
 | Monad, Amortia | Lorenzo Addamo's own projects | |
 | Assembly | Drawn for this site; assembly has no official logo | |
 
+## Pictures
+
+The frames in `public/img/` are Obsidian's own. The town in `rooms/town` is [Fantasy Town](https://sketchfab.com/3d-models/fantasy-town-0db322fa7a614975b83753a37c4e7350) by [Eh](https://sketchfab.com/Just_Eh), [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Other models are listed in the engine's [credits](https://github.com/laluxx/obsidian/blob/main/assets/gltf/CREDITS.md).
+
 ## Code
 
 [three.js](https://threejs.org) (MIT) draws the sculptures. [Astro](https://astro.build) (MIT) builds the site.

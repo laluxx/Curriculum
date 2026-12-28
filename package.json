@@ -16,6 +16,7 @@
     "apply": "node scripts/apply.mjs",
     "rope": "node scripts/rope.mjs",
     "synth": "node scripts/synth.mjs",
+    "water": "node scripts/water.mjs",
     "samples": "node scripts/samples.mjs",
     "samples:check": "node scripts/samples.mjs --check",
     "test": "playwright test"

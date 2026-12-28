@@ -1,23 +1,28 @@
 ---
 import { nodes, edges, journeys } from '../data/architecture.js';
-const at = { monad: [500, 130], obsidian: [820, 500], glemax: [180, 500] };
+const at = { monad: [500, 105], obsidian: [845, 620], glemax: [155, 620], xos: [500, 415] };
 const curves = {
-  'glemax-monad': { d: 'M214 420C250 300 320 200 418 160', label: [246, 268], end: 'end' },
-  'obsidian-monad': { d: 'M786 420C750 300 680 200 582 160', label: [754, 268], end: 'start' },
-  'glemax-obsidian': { d: 'M278 520C420 580 580 580 722 520', label: [500, 612], end: 'middle' },
+  'glemax-monad': { d: 'M172 530C190 370 275 215 412 140', label: [196, 318], end: 'end' },
+  'obsidian-monad': { d: 'M828 530C810 370 725 215 588 140', label: [804, 318], end: 'start' },
+  'obsidian-glemax': { d: 'M738 668C600 722 400 722 262 668', label: [500, 752], end: 'middle' },
+  'monad-xos': { d: 'M500 236V318', label: [518, 284], end: 'start' },
+  'glemax-xos': { d: 'M256 566L398 484', label: [306, 512], end: 'end' },
+  'obsidian-xos': { d: 'M744 566L602 484', label: [694, 512], end: 'start' },
 };
+// The mark of XOS, an X of pixels.
+const pixels = [[0, 0], [4, 0], [1, 1], [3, 1], [2, 2], [1, 3], [3, 3], [0, 4], [4, 4]], sides = [[0, 2], [4, 2]];
 const data = JSON.stringify({ nodes, edges, journeys });
 ---
-<section id="architecture" class="floor" aria-labelledby="architecture-title">
-  <h2 id="architecture-title">One process</h2>
-  <p class="intro">Three repositories, linked at build time and running in one process. Choose a project, a connection, or follow something as it happens.</p>
+<section id="architecture" aria-labelledby="architecture-title">
+  <h3 id="architecture-title">One system</h3>
+  <p class="intro">Monad, Obsidian and Glemax already run as one process, and Monad already describes XOS. The dashed lines come next. Choose a project or a connection, or follow something as it happens.</p>
   <div class="layout">
-    <svg viewBox="0 0 1000 660" role="group" aria-label="How Monad, Obsidian and Glemax are connected">
+    <svg viewBox="0 0 1000 790" role="group" aria-label="XOS in the middle, and how Monad, Obsidian and Glemax connect to it and to each other">
       <defs>
         {Object.keys(nodes).map((id) => <marker id={`tip-${id}`} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M1 1l7 4-7 4" fill="none" stroke="#a9aaa5" stroke-width="1.6" /></marker>)}
       </defs>
       {Object.entries(edges).map(([id, edge]) => (
-        <g class={`edge ${edge.from}`} data-part={id} role="button" tabindex="0" aria-label={edge.name} aria-pressed="false">
+        <g class={`edge ${edge.from}${edge.next ? " next" : ""}`} data-part={id} role="button" tabindex="0" aria-label={edge.name} aria-pressed="false">
           <path class="hit" d={curves[id].d} />
           <path class="wire" d={curves[id].d} marker-end={`url(#tip-${edge.to})`} />
           <path class="flow" d={curves[id].d} pathLength="100" />
@@ -26,8 +31,9 @@ const data = JSON.stringify({ nodes, edges, journeys });
       ))}
       {Object.entries(nodes).map(([id, node]) => (
         <g class={`node ${id}`} data-part={id} role="button" tabindex="0" aria-label={`${node.name}, ${node.role}`} aria-pressed="false" transform={`translate(${at[id].join(' ')})`}>
-          <circle class="hit" r="98" />
+          <circle class="hit" r={id === 'xos' ? 104 : 98} />
           <g class="mark">
+            {id === 'xos' && <g transform="translate(-55 -74)">{pixels.map(([x, y]) => <rect x={x * 22} y={y * 22} width="21" height="21" fill="currentColor" style={`--late:${(x + y) * .12}s`} />)}{sides.map(([x, y]) => <rect x={x * 22} y={y * 22} width="21" height="21" fill="#83f5c1" opacity=".6" />)}</g>}
             {id === 'monad' && <g fill="none" stroke-linecap="round" stroke-width="6"><path d="M-34-62c-26 32-26 80 0 112M34-62c26 32 26 80 0 112" /><path d="M-15-40c-14 20-14 48 0 68M15-40c14 20 14 48 0 68" opacity=".6" /><circle cy="-6" r="5" fill="currentColor" stroke="none" /></g>}
             {id === 'obsidian' && <g fill="none" stroke-width="3.4" stroke-linejoin="round"><path d="M-8-66L36-22 26 34-6 52-38 18-32-30z" /><path d="M-8-66L2-14 36-22M2-14L26 34M2-14L-14 14-32-30M-14 14L-6 52M-14 14L-38 18" opacity=".65" /></g>}
             {id === 'glemax' && <g><path d="M-58-46h52M-58-22h34M-44 2h26M-44 26h44" stroke="#8b8d88" stroke-width="7" stroke-linecap="round" /><rect x="6" y="-8" width="16" height="30" fill="currentColor" class="caret" /></g>}
@@ -43,15 +49,15 @@ const data = JSON.stringify({ nodes, edges, journeys });
         {journeys.map(({ id, name }) => <button type="button" data-journey={id} aria-pressed="false">{name}</button>)}
       </div>
       <div class="detail" aria-live="polite">
-        <h3>{nodes.monad.name}, {nodes.monad.role}</h3>
-        <p>{nodes.monad.text}</p>
-        <p class="links"><a href={nodes.monad.links[0][1]}>{nodes.monad.links[0][0]}</a></p>
+        <h4>{nodes.xos.name}, {nodes.xos.role}</h4>
+        <p>{nodes.xos.text}</p>
+        <p class="links">{nodes.xos.links.map(([name, url]) => <a href={url}>{name}</a>)}</p>
       </div>
     </div>
   </div>
 
   <div class="plain">
-    <h3 class="sr">The connections in words</h3>
+    <h4 class="sr">The connections in words</h4>
     <ul>{Object.values(edges).map((edge) => <li><b>{edge.name}.</b> {edge.text}</li>)}</ul>
   </div>
   <script type="application/json" id="architecture-data" set:html={data} />
@@ -81,7 +87,7 @@ const data = JSON.stringify({ nodes, edges, journeys });
     stop();
     const node = nodes[id];
     const item = node ?? edges[id];
-    const body = [make('h3', node ? `${node.name}, ${node.role}` : item.name), make('p', item.text)];
+    const body = [make('h4', node ? `${node.name}, ${node.role}` : item.name), make('p', item.text)];
     if (item.evidence) body.push(make('code', item.evidence));
     const links = make('p', '', 'links');
     for (const [name, url] of item.links) { const link = make('a', name); link.href = url; links.append(link); }
@@ -101,7 +107,7 @@ const data = JSON.stringify({ nodes, edges, journeys });
       item.append(button);
       list.append(item);
     }
-    detail.replaceChildren(make('h3', name), list);
+    detail.replaceChildren(make('h4', name), list);
     const go = (index, play) => {
       [...list.children].forEach((item, at) => { item.classList.toggle('now', at === index); item.firstChild.toggleAttribute('aria-current', at === index); });
       light(steps[index].at);
@@ -117,7 +123,12 @@ const data = JSON.stringify({ nodes, edges, journeys });
   for (const button of buttons) button.addEventListener('click', () => follow(button.dataset.journey));
 </script>
 <style>
-  .intro { max-width: 38rem; margin-top: 1.6rem; font-size: 1.2rem; color: #cfd0ca; }
+  .intro { max-width: 42rem; margin-top: 1.6rem; font-size: 1.2rem; color: #cfd0ca; }
+  h3 { font-size: clamp(2.4rem, 5vw, 4.4rem); letter-spacing: -.025em; }
+  h4, .detail :global(h4) { margin: 0; font: 400 clamp(1.6rem, 2.4vw, 2.2rem)/1.15 var(--display); letter-spacing: -.01em; }
+  .detail :global(.links) { display: flex; flex-wrap: wrap; gap: 0 1.6rem; }
+  .next .wire { stroke-dasharray: 3 9; stroke-linecap: round; }
+  .xos .name { font-size: 46px; }
   .layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(19rem, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; margin-top: 2rem; }
   svg { width: 100%; height: auto; overflow: visible; }
   svg [role='button'] { cursor: pointer; outline-offset: 0; }
@@ -139,6 +150,8 @@ const data = JSON.stringify({ nodes, edges, journeys });
   .lit .flow { opacity: 1; }
   @media (prefers-reduced-motion: no-preference) {
     .lit .flow { animation: flow 1.6s linear infinite; }
+    .xos .mark rect { animation: breathe 3.6s ease-in-out var(--late, 0s) infinite; }
+    @keyframes breathe { 50% { opacity: .62; } }
     .caret { animation: blink 1.2s steps(1) infinite; }
     @keyframes flow { from { stroke-dashoffset: 5; } to { stroke-dashoffset: -95; } }
     @keyframes blink { 50% { opacity: 0; } }
@@ -160,5 +173,5 @@ const data = JSON.stringify({ nodes, edges, journeys });
   .detail :global(.now button) { border-left-color: var(--paper); color: var(--paper); }
   .ready .plain { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   @media (max-width: 62rem) { .layout { grid-template-columns: minmax(0, 1fr); } .panel { min-height: 30rem; } }
-  @media (max-width: 40rem) { .name { font-size: 50px; } .role { font-size: 32px; transform: translateY(10px); } .edge text { font-size: 38px; } svg { margin: 1rem 0; } }
+  @media (max-width: 40rem) { .name { font-size: 50px; } .role { font-size: 32px; transform: translateY(10px); } .edge text { font-size: 36px; } .xos .name { font-size: 56px; } svg { margin: 1rem 0; } }
 </style>

@@ -16,7 +16,8 @@ export const projects = [
     name: 'Obsidian', what: 'Native graphics engine and scene editor', kind: 'C23, Vulkan 1.3, GLSL', since: 2025, url: 'https://github.com/laluxx/obsidian',
     points: [
       { short: true, text: 'Built the renderer on mesh and task shaders with bindless resources, physically based materials, image-based lighting, soft cascaded shadows and an HDR post-processing chain.' },
-      { text: 'Made footsteps and impacts synthesised from the physics of each material instead of recordings, with Steam Audio for occlusion and reverberation, and Jolt for physics.' },
+      { text: 'Synthesised footsteps, impacts and water from physics, with Steam Audio for acoustics and Jolt for bodies.' },
+      { text: 'Added editable distance-field worlds, spectral water and particle liquids on the GPU.' },
       { short: true, text: 'Embedded Monad for live scripting. Scripts recompile while the engine runs, and every handle they hold is checked by type and generation.' },
       { short: true, text: 'Published an interactive museum of its features, with a WebGL 2 edition that runs in the browser.' },
     ],
@@ -32,8 +33,8 @@ export const projects = [
   {
     name: 'XOS', what: 'Declarative operating system', kind: 'Monad, Nix, Python', since: 2026, url: 'https://github.com/laluxx/xos',
     points: [
-      { short: true, text: 'Declared a whole Linux system as typed Monad values: packages, services, colours and six editions that inherit from each other. A compiled Monad program emits the manifest, and a pinned NixOS base builds the image from it.' },
-      { text: 'Built bootable media with an offline installer. Tests install it in a virtual machine, boot the installed disk without the medium and check rollback.' },
+      { short: true, text: 'Declared a whole Linux system as typed Monad values: packages, services, colours and five editions that inherit from each other. A compiled Monad program emits the manifest, and a pinned NixOS base builds the image from it.' },
+      { text: 'Built a 1.25 GB installer, tested in virtual machines with the network cut halfway. XOS runs on my laptop.' },
       { text: 'It ships Emacs and Hyprland today; Glemax and Obsidian are not packaged for it yet.' },
     ],
   },
@@ -83,7 +84,7 @@ export const applying = {
     {
       title: 'XOS: declarative Linux system', url: 'https://github.com/laluxx/xos', when: '2026 – present',
       points: [
-        'Declared packages, services and six inheriting editions as typed Monad values, built on NixOS and tested by installing in virtual machines.',
+        'Declared packages, services and five inheriting editions as typed Monad values, built on NixOS, tested by installing in virtual machines, and in use on my own laptop.',
       ],
     },
   ],

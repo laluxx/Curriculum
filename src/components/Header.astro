@@ -2,14 +2,16 @@
 const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
 import { sections } from '../data/sections.js';
 const links = sections.filter(({ aside }) => !aside).map(({ name, id }) => [name, id]);
+const under = Object.fromEntries(sections.filter((section) => section.under).map(({ id, under }) => [id, under]));
 ---
-<header>
+<header data-under={JSON.stringify(under)}>
   <a class="name" href={base}>Lorenzo Addamo</a>
   <nav aria-label="Sections">
     <button type="button" class="find" data-palette aria-label="Search and commands" aria-keyshortcuts="Control+K Meta+K"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" /><path d="M12.8 12.8 17 17" /></svg><kbd data-mod>Ctrl</kbd><kbd>K</kbd></button>
     <button type="button" class="menu" aria-expanded="false" aria-controls="menu">Menu</button>
     <ul id="menu">{links.map(([name, id]) => <li><a href={`${base}#${id}`}>{name}</a></li>)}</ul>
   </nav>
+  <i class="gone" aria-hidden="true"></i>
 </header>
 <script>
   const header = document.querySelector('header');
@@ -20,16 +22,20 @@ const links = sections.filter(({ aside }) => !aside).map(({ name, id }) => [name
   addEventListener('keydown', (event) => { if (event.key === 'Escape' && header.classList.contains('open')) { set(false); button.focus(); } });
   // Mark the section being read.
   const links = new Map([...header.querySelectorAll('li a')].map((link) => [link.hash.slice(1), link]));
+  const under = JSON.parse(header.dataset.under), here = new Set();
   const watcher = new IntersectionObserver((entries) => {
-    for (const { target, isIntersecting } of entries) {
-      if (isIntersecting) links.get(target.id)?.setAttribute('aria-current', 'true');
-      else links.get(target.id)?.removeAttribute('aria-current');
-    }
+    for (const { target, isIntersecting } of entries) here[isIntersecting ? 'add' : 'delete'](target.id);
+    const lit = new Set([...here].map((id) => under[id] ?? id));
+    for (const [id, link] of links) if (lit.has(id)) link.setAttribute('aria-current', 'true'); else link.removeAttribute('aria-current');
   }, { rootMargin: '-50% 0px -50% 0px' });
-  for (const id of links.keys()) { const section = document.getElementById(id); if (section) watcher.observe(section); }
+  for (const id of [...links.keys(), ...Object.keys(under)]) { const section = document.getElementById(id); if (section) watcher.observe(section); }
 </script>
 <style>
   header { position: fixed; z-index: 10; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 2rem; padding: .6rem var(--gutter); background: linear-gradient(rgb(0 0 0 / .92), rgb(0 0 0 / .7) 60%, transparent); }
+  /* How much of the page has gone by. */
+  .gone { position: absolute; inset: auto 0 0; height: 1px; background: var(--paper); opacity: .55; scale: 0 1; transform-origin: left; }
+  @supports (animation-timeline: scroll()) { .gone { animation: gone linear both; animation-timeline: scroll(root); } }
+  @keyframes gone { to { scale: 1 1; } }
   a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: none; }
   .name { font: 1.3rem var(--display); }
   nav { display: flex; flex-direction: row-reverse; align-items: center; gap: clamp(1rem, 2.2vw, 2rem); }

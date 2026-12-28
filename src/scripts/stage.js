@@ -2,8 +2,8 @@
 // follows whichever "room" of the page is on screen. Nothing is drawn while
 // the page's opaque floors cover the canvas or the tab is hidden.
 import {
-  ACESFilmicToneMapping, BoxGeometry, BufferAttribute, Color, DirectionalLight, ExtrudeGeometry, Group,
-  IcosahedronGeometry, MathUtils, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial,
+  ACESFilmicToneMapping, BoxGeometry, BufferAttribute, Color, DirectionalLight, ExtrudeGeometry, Group, InstancedMesh,
+  IcosahedronGeometry, MathUtils, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial,
   PerspectiveCamera, PMREMGenerator, PointLight, Scene, Shape, SphereGeometry, Vector3, Vector4, WebGLRenderer,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -95,7 +95,7 @@ const monad = () => {
 const SIZE = new Vector3(1.32, 2.15, 1.05);
 
 const obsidian = () => {
-  const geometry = new IcosahedronGeometry(1, 56);
+  const geometry = new IcosahedronGeometry(1, 88);
   const position = geometry.attributes.position;
   let seed = 11;
   const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -211,17 +211,80 @@ const glemax = () => {
   return group;
 };
 
+/// XOS: its mark, an X of pixels, and the pixels that come to it from the other three
+
+const xos = () => {
+  const geometry = new RoundedBoxGeometry(.98, .98, .98, 4, .09);
+  const cross = new MeshPhysicalMaterial({ color: '#8c9dff', metalness: .55, roughness: .24, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: 1.35, emissive: '#2a35a8', emissiveIntensity: .5 });
+  const side = new MeshPhysicalMaterial({ color: '#83f5c1', metalness: .4, roughness: .3, clearcoat: 1, envMapIntensity: 1, emissive: '#1f7a58', emissiveIntensity: .5 });
+  const group = new Group(), pixels = [];
+  for (let y = 0; y < 5; y += 1) for (let x = 0; x < 5; x += 1) {
+    const arm = x === y || x === 4 - y;
+    if (!arm && !(y === 2 && x % 4 === 0)) continue;
+    const pixel = new Mesh(geometry, arm ? cross : side);
+    pixel.userData = { x: x - 2, y: 2 - y, late: Math.hypot(x - 2, y - 2) };
+    if (!arm) pixel.scale.setScalar(.72);
+    group.add(pixel);
+    pixels.push(pixel);
+  }
+  group.userData.update = (time) => {
+    group.rotation.y = Math.sin(time * .3) * .5 - .15;
+    group.rotation.x = Math.sin(time * .23) * .14;
+    // A wave runs outwards from the middle, as if each arrival were passed on.
+    for (const { position, userData: { x, y, late } } of pixels) position.set(x, y, Math.sin(time * 1.5 - late * 1.1) * .16);
+  };
+  return group;
+};
+
+const COUNT = 34; // pixels on each way
+const streams = (names) => {
+  const tones = { monad: '#8fd3ae', obsidian: '#e2b978', glemax: '#7ab6f2' };
+  const matrix = new Matrix4(), to = new Vector3(), from = new Vector3(), bend = new Vector3(), spot = new Vector3();
+  const group = new Group();
+  const ways = names.map((name) => {
+    const mesh = new InstancedMesh(new BoxGeometry(1, 1, 1), new MeshBasicMaterial({ color: new Color(tones[name]).multiplyScalar(1.5) }), COUNT);
+    mesh.frustumCulled = false;
+    group.add(mesh);
+    return { name, mesh };
+  });
+  group.userData.flow = (time, pieces, centre, strength) => {
+    group.visible = strength > .02;
+    if (!group.visible) return;
+    ways.forEach(({ name, mesh }, way) => {
+      from.copy(pieces[name].position); to.copy(centre.position);
+      bend.lerpVectors(from, to, .5);
+      // Bowed to one side, so the three ways turn into the middle.
+      bend.x += (to.y - from.y) * .24; bend.y -= (to.x - from.x) * .24; bend.z += 1.1;
+      for (let i = 0; i < COUNT; i += 1) {
+        const t = (i / COUNT + time * .055 + way * .13) % 1, u = 1 - t;
+        spot.set(0, 0, 0).addScaledVector(from, u * u).addScaledVector(bend, 2 * u * t).addScaledVector(to, t * t);
+        // Unseen where it leaves a piece and where it reaches the middle.
+        const size = .085 * strength * smoothstep(t, .26, .42) * (1 - smoothstep(t, .74, .86)) * (.55 + .45 * Math.sin(i * 7.3) ** 2);
+        matrix.makeScale(size, size, size).setPosition(spot);
+        mesh.setMatrixAt(i, matrix);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+    });
+  };
+  return group;
+};
+
 /// Rooms: where the camera stands for each part of the page
 
 const home = { monad: -4.7, obsidian: 0, glemax: 4.9 };
 const rooms = {
-  //        look at      size of view   shift of the subject on wide / tall screens   distance between pieces, gathered
-  hero: { x: .1, y: 0, width: 15.4, height: 11.4, wide: [0, -.235], tall: [0, -.12], spread: 1, gather: 0 },
-  monad: { x: home.monad * 3, y: 0, width: 9.6, height: 5.9, wide: [.24, 0], tall: [0, .23], spread: 3, gather: 0 },
-  obsidian: { x: 0, y: 0, width: 8.6, height: 5.6, wide: [.2, .02], tall: [0, .16], spread: 3, gather: 0 },
-  glemax: { x: home.glemax * 3, y: 0, width: 9.4, height: 5.8, wide: [.17, .05], tall: [0, .18], spread: 3, gather: 0 },
-  end: { x: 0, y: 0, width: 14.5, height: 7.6, wide: [.3, .06], tall: [0, .27], spread: 1, gather: 1 },
+  // `spread` is the distance between the pieces; `orbit` brings them around XOS instead, whose
+  // size is `heart` and which hangs at `cx`, `cy` until they do.
+  //        look at      size of view   shift of the subject on wide / tall screens
+  hero: { x: .1, y: 0, width: 15.4, height: 11.4, wide: [0, -.235], tall: [0, -.12], spread: 1, orbit: 0, heart: .25 },
+  monad: { x: home.monad * 3, y: 0, width: 9.6, height: 5.9, wide: [.24, 0], tall: [0, .23], spread: 3, orbit: 0, heart: 0 },
+  obsidian: { x: 0, y: 0, width: 8.6, height: 5.6, wide: [.2, .02], tall: [0, .16], spread: 3, orbit: 0, heart: 0 },
+  glemax: { x: home.glemax * 3, y: 0, width: 9.4, height: 5.8, wide: [.17, .05], tall: [0, .18], spread: 3, orbit: 0, heart: 0 },
+  xos: { x: 0, y: 0, width: 11.6, height: 10.8, wide: [.24, .01], tall: [0, .2], spread: 1, orbit: 1, heart: .56 },
+  end: { x: 0, y: 0, width: 13.5, height: 13, wide: [.31, .05], tall: [0, .27], spread: 1, orbit: 1, heart: .5 },
 };
+// Around the middle: how far, how large, and where on the circle.
+const orbits = { monad: [3.35, .46, 0], obsidian: [3.35, .56, 2.094], glemax: [3.35, .46, 4.189] };
 
 export const mount = (canvas) => {
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true, powerPreference: 'high-performance' });
@@ -243,11 +306,16 @@ export const mount = (canvas) => {
     scene.add(piece);
   }
 
+  const heart = xos(), ways = streams(Object.keys(pieces));
+  heart.traverse(({ material }) => { if (material) material.envMap = light; });
+  scene.add(heart, ways);
+
   const camera = new PerspectiveCamera(26, 1, .1, 200);
   const elements = [...document.querySelectorAll('[data-room]')];
+  const endRoom = document.querySelector('[data-room=end]');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
-  let width = 0, height = 0, ratio = Math.min(devicePixelRatio, 1.75), last = 0, clock = 0, slow = 0, request = 0;
+  let width = 0, height = 0, ratio = Math.min(devicePixelRatio, 1.75), last = 0, clock = 0, slow = 0, request = 0, at = null;
 
   const resize = () => {
     width = canvas.clientWidth;
@@ -259,7 +327,7 @@ export const mount = (canvas) => {
 
   // Blend the stations of the rooms on screen by how central each one is.
   const view = () => {
-    const sum = { x: 0, y: 0, width: 0, height: 0, dx: 0, dy: 0, spread: 0, gather: 0, drift: 0 };
+    const sum = { x: 0, y: 0, width: 0, height: 0, dx: 0, dy: 0, spread: 0, orbit: 0, heart: 0, drift: 0 };
     const tall = width / height < .85;
     let total = 0;
     for (const element of elements) {
@@ -270,7 +338,7 @@ export const mount = (canvas) => {
       const room = rooms[element.dataset.room];
       const [dx, dy] = tall ? room.tall : room.wide;
       total += weight;
-      for (const name of ['x', 'y', 'width', 'height', 'spread', 'gather']) sum[name] += room[name] * weight;
+      for (const name of ['x', 'y', 'width', 'height', 'spread', 'orbit', 'heart']) sum[name] += room[name] * weight;
       sum.dx += dx * weight; sum.dy += dy * weight; sum.drift += offset * weight;
     }
     if (!total) return null;
@@ -280,22 +348,32 @@ export const mount = (canvas) => {
 
   const draw = (now) => {
     request = 0;
-    const at = view();
-    if (!at || document.hidden) { last = 0; return; }
+    const goal = view();
+    if (!goal || document.hidden) { last = 0; at = null; return; }
     const still = calm.matches;
     const delta = still || !last ? 0 : Math.min((now - last) / 1000, .1);
+    // The camera has some weight: a mouse wheel moves in steps, but it does not.
+    if (at && delta && Math.abs(goal.x - at.x) < 16) for (const name in goal) at[name] = damp(at[name], goal[name], 9, delta);
+    else at = goal;
     last = now;
     clock += delta;
     pointer.sx = delta ? damp(pointer.sx, pointer.x, 3, delta) : 0;
     pointer.sy = delta ? damp(pointer.sy, pointer.y, 3, delta) : 0;
 
-    const g = smoothstep(at.gather, 0, 1);
-    pieces.monad.position.x = lerp(home.monad * at.spread, 0, g);
-    pieces.monad.scale.setScalar(lerp(1, 1.5, g));
-    pieces.obsidian.scale.setScalar(lerp(1, .62, g));
-    pieces.glemax.position.set(lerp(home.glemax * at.spread, 0, g), lerp(0, -2.35, g), lerp(0, .8, g));
-    pieces.glemax.scale.setScalar(lerp(1, .42, g));
-    for (const piece of Object.values(pieces)) piece.userData.update(clock, delta);
+    const g = smoothstep(at.orbit, 0, 1);
+    for (const [name, piece] of Object.entries(pieces)) {
+      const [far, size, turn] = orbits[name], angle = turn + clock * .09;
+      piece.position.set(lerp((home[name] ?? 0) * at.spread, Math.sin(angle) * far, g), Math.cos(angle) * far * g, Math.sin(angle * 2) * .5 * g);
+      piece.scale.setScalar(lerp(1, size, g));
+      piece.userData.update(clock, delta);
+    }
+    // On a tall screen the opening has no room for a fourth piece.
+    const wide = width / height > 1.2 && width > 960, size = wide ? at.heart : lerp(0, at.heart, g);
+    heart.visible = size > .01;
+    heart.scale.setScalar(Math.max(size, .001));
+    heart.position.set(lerp(4.05, 0, g), lerp(4, 0, g), 0);
+    heart.userData.update(clock);
+    ways.userData.flow(clock, pieces, heart, smoothstep(size, .05, .3));
 
     const half = Math.tan(MathUtils.degToRad(camera.fov / 2));
     const aspect = width / height;
@@ -306,7 +384,7 @@ export const mount = (canvas) => {
     camera.lookAt(at.x, at.y, 0);
     camera.setViewOffset(width, height, -at.dx * width, at.dy * height, width, height);
     // On a phone the last room is mostly text, so its sculpture steps back.
-    canvas.style.opacity = aspect < .85 && g > 0 ? 1 - g * .72 : '';
+    canvas.style.opacity = aspect < .85 && endRoom.getBoundingClientRect().top < height * .6 ? .3 : '';
     renderer.render(scene, camera);
 
     if (!still) {

@@ -2,12 +2,12 @@
 import { surfaces, strikers, engine } from '../data/sound.js';
 const p3 = (color) => `color(display-p3 ${color.join(' ')})`;
 ---
-<section id="sound" class="sound" aria-labelledby="sound-title">
+<section id="sound" class="piece sound" aria-labelledby="sound-title">
   <div class="head">
     <h2 id="sound-title">Sound</h2>
     <div>
       <p>Obsidian has no recordings of footsteps or impacts. It works out how a thing sounds from what it is made of: how stiff and dense it is, how it loses energy, how rough its skin is, and its size.</p>
-      <p>This is that synthesiser, the engine’s own C compiled to 30 KB of WebAssembly. Touch a slice to strike it.</p>
+      <p>This is that synthesiser, the engine’s own C, compiled to 30 KB of WebAssembly. Touch a slice to strike it.</p>
     </div>
   </div>
 
@@ -40,11 +40,7 @@ const p3 = (color) => `color(display-p3 ${color.join(' ')})`;
   mount(document.querySelector('#sound'));
 </script>
 <style>
-  .sound { --accent: var(--obsidian); position: relative; background: #000; padding-block: clamp(3rem, 7vw, 6rem) clamp(4rem, 9vw, 8rem); }
-  .head, .desk, .report, .code { margin-inline: var(--gutter); }
-  .head { display: grid; grid-template-columns: 1fr minmax(0, 34rem); gap: 2rem clamp(2rem, 6vw, 7rem); align-items: end; }
-  .head h2 { color: var(--accent); }
-  .head p + p { margin-top: .9rem; }
+  .sound { --accent: var(--obsidian); }
   .play { position: relative; height: clamp(30rem, 82svh, 62rem); margin-top: clamp(2rem, 4vw, 3.5rem); }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   .slices { position: absolute; inset: 0; display: flex; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
@@ -55,23 +51,5 @@ const p3 = (color) => `color(display-p3 ${color.join(' ')})`;
   .name { position: absolute; left: 50%; bottom: 3.6rem; translate: -50% 0; writing-mode: vertical-rl; rotate: 180deg; font: clamp(1.5rem, 2.6vw, 2.5rem)/1 var(--display); color: #b9bab5; transition: color .5s; }
   .slice:hover .name, .slice.struck .name { color: #fff; }
   kbd { position: absolute; left: 0; right: 0; bottom: 1.1rem; font: 400 .95rem var(--text); color: #8d8e8a; }
-  .desk { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2.6rem; margin-top: 1.8rem; }
-  fieldset { display: flex; flex-wrap: wrap; gap: .2rem 1.5rem; border: 0; margin: 0; padding: 0; min-width: 0; }
-  legend { float: left; margin-right: 1.5rem; padding: 0; line-height: 2.75rem; color: var(--ash); }
-  fieldset label { position: relative; display: inline-flex; align-items: center; min-height: 2.75rem; cursor: pointer; color: #c5c6c1; }
-  fieldset input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-  fieldset label:hover, fieldset label:has(:checked) { color: var(--paper); }
-  fieldset label:has(:checked) span { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: .45em; }
-  fieldset label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .range { display: flex; align-items: center; gap: .9rem; min-height: 2.75rem; color: var(--ash); }
-  .range[hidden] { display: none; }
-  .range output { display: inline-block; min-width: 3.4em; color: var(--paper); font-variant-numeric: tabular-nums; }
-  .range input { width: 9rem; height: 2.75rem; accent-color: var(--accent); }
-  .walk { margin-left: auto; }
-  .walk[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: #000; }
-  .report { min-height: 3.2em; max-width: 46rem; margin-top: 1.8rem; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
-  .code { display: flex; flex-wrap: wrap; gap: 0 2rem; margin-top: .8rem; color: var(--ash); }
-  .code a { display: inline-flex; align-items: center; min-height: 2.75rem; }
-  @media (max-width: 56rem) { .head { grid-template-columns: 1fr; } .walk { margin-left: 0; } }
-  @media (max-width: 40rem) { .play { height: 74svh; } legend { float: none; line-height: 2; } .slice.struck { flex-grow: 2.2; } }
+  @media (max-width: 40rem) { .play { height: 74svh; } .slice.struck { flex-grow: 2.2; } }
 </style>

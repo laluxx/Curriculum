@@ -1,0 +1,58 @@
+---
+const tries = [['compose', '(lambda (f g x) (f (g x)))'], ['twice', '(lambda (f x) (f (f x)))'], ['one name, two types', '(with [id (lambda (x) x)] (if (id True) (id 1) 2))'], ['a mistake', '(+ 1 "two")'], ['a paradox', '(lambda (x) (x x))']];
+---
+<div class="infer" id="infer">
+  <div class="words">
+    <h3>Watch a type being found</h3>
+    <p>Nobody writes a type below, and every part still gets one. Letters stand for what is not known yet; each step finds out a little more, until it all fits or cannot.</p>
+  </div>
+  <div class="live">
+    <div class="tree" tabindex="0" role="region" aria-label="The expression as a tree"><svg aria-hidden="true"></svg></div>
+    <p class="answer" role="status"></p>
+    <input type="text" value={tries[0][1]} maxlength="90" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="An expression in Monad’s parenthesised notation" />
+    <div class="controls">
+      <button type="button" data-play>Again</button>
+      <label><span class="sr">Step</span><input type="range" min="0" max="1" value="0" step="1" /></label>
+      <span class="tries">{tries.map(([name, text]) => <button type="button" data-try={text}>{name}</button>)}</span>
+    </div>
+    <p class="how">This is a small model of the algorithm, written for this page. The compiler does it in C, for the whole language, together with classes, effects and indexed types.</p>
+  </div>
+</div>
+<script>
+  import { near } from '../scripts/gl.js';
+  const root = document.querySelector('#infer');
+  near(root, () => import('../scripts/infer.js').then(({ mount }) => mount(root)));
+</script>
+<style>
+  .infer { margin-top: clamp(5rem, 10vw, 9rem); }
+  .words p { max-width: 38rem; margin-top: 1rem; color: #cfd0ca; }
+  .live { visibility: hidden; margin-top: 2rem; }
+  .ready .live { visibility: visible; }
+  @media (scripting: none) { .infer { display: none; } }
+  .tree { overflow-x: auto; scrollbar-width: none; }
+  svg { display: block; width: 100%; height: clamp(17rem, 46vh, 27rem); max-width: none; overflow: visible; }
+  svg :global(.branch) { fill: none; stroke: #4e514e; stroke-width: 1.3; transition: stroke .35s, stroke-width .35s; }
+  svg :global(.show) { font: 600 18px var(--code); fill: #cfd0ca; text-anchor: middle; }
+  svg :global(.type) { font: 15.5px var(--code); fill: var(--monad); text-anchor: middle; font-variant-ligatures: none; }
+  svg :global(g) { opacity: .3; transition: opacity .35s; }
+  svg :global(g.known) { opacity: .82; }
+  svg :global(g.lit) { opacity: 1; }
+  svg :global(g.lit .show) { fill: #fff; }
+  svg :global(.branch.lit) { stroke: var(--monad); stroke-width: 2.4; }
+  svg :global(.new) { animation: found .7s var(--ease); }
+  .wrong svg :global(g.lit :is(.type, .show)) { fill: #ff7a68; }
+  .wrong svg :global(.branch.lit) { stroke: #ff7a68; }
+  @keyframes found { from { fill: #fff; } }
+  .answer { min-height: 3.2em; max-width: 52rem; margin-top: .6rem; font-size: 1.15rem; }
+  .answer :global(code) { color: var(--monad); }
+  .wrong .answer { color: #ff9d8f; }
+  .live > input { display: block; width: 100%; padding: .2rem 0 .5rem; border: 0; border-bottom: 1px solid #4b504d; background: none; color: var(--paper); font: clamp(1.05rem, 1.75vw, 1.6rem)/1.6 var(--code); font-variant-ligatures: none; caret-color: var(--monad); }
+  .live > input:focus-visible { outline: none; border-bottom-color: var(--monad); box-shadow: 0 1px var(--monad); }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem 1.2rem; margin-top: 1.1rem; }
+  .controls label input { width: clamp(9rem, 18vw, 16rem); height: 2.75rem; accent-color: var(--monad); vertical-align: middle; }
+  .tries { display: flex; flex-wrap: wrap; gap: .6rem; }
+  button { min-height: 2.75rem; padding: .4rem 1.1rem; border: 1px solid #63665f; border-radius: 99px; }
+  button:hover { border-color: var(--paper); }
+  .how { max-width: 44rem; margin-top: 1.1rem; color: var(--ash); }
+  @media (max-width: 40rem) { .answer { min-height: 4.6lh; } }
+</style>

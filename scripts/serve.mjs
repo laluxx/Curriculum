@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url';
 
 const dist = new URL('../dist/', import.meta.url).pathname;
 const types = {
-  '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml',
+  '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml',
   '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.pdf': 'application/pdf', '.wasm': 'application/wasm', '.xml': 'application/xml', '.txt': 'text/plain',
 };
 

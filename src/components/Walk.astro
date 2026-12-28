@@ -1,0 +1,58 @@
+---
+// Scrolling walks through the museum: each room opens like a doorway in the last one.
+// Without JavaScript, or when motion is unwelcome, the same frames are a plain gallery.
+import { walk, strip } from '../data/engine.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const picture = (file, sizes) => ({ src: `${base}img/rooms/${file}.webp`, srcset: `${base}img/rooms/${file}-800.webp 800w, ${base}img/rooms/${file}.webp 1600w`, sizes });
+---
+<div class="walk" data-walk style={`--rooms:${walk.length}`}>
+  <div class="view">
+    {walk.map(([file, name, alt, text]) => (
+      <figure>
+        <img {...picture(file, '100vw')} width="1600" height="900" loading="lazy" decoding="async" alt={alt} />
+        <figcaption><b>{name}</b><span>{text}</span></figcaption>
+      </figure>
+    ))}
+    <p class="count" aria-hidden="true">{walk.map(([file]) => <i data-room-dot={file} />)}</p>
+    <a class="past" href="#more-rooms">Skip the walk</a>
+  </div>
+</div>
+<div class="strip" id="more-rooms" role="region" aria-label="More frames from the engine" tabindex="0">
+  {strip.map(([file, alt, caption]) => (
+    <figure>
+      <img {...picture(file, '(max-width: 48rem) 84vw, 40rem')} width="1600" height="900" loading="lazy" decoding="async" alt={alt} />
+      <figcaption>{caption}</figcaption>
+    </figure>
+  ))}
+</div>
+<script>
+  import { mount } from '../scripts/walk.js';
+  mount(document.querySelector('[data-walk]'));
+</script>
+<style>
+  .walk, .strip { margin-inline: calc(-1 * var(--gutter)); }
+  .view { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem clamp(1rem, 2vw, 2rem); padding-inline: var(--gutter); }
+  .view img { width: 100%; }
+  figcaption b { display: block; font: 400 1.6rem/1.2 var(--display); }
+  .view figcaption { margin-top: .8rem; }
+  .view figcaption span { display: block; max-width: 30rem; margin-top: .3rem; color: #cfd0ca; }
+  .count, .past { display: none; }
+
+  .going { height: calc(100svh + (var(--rooms) - 1) * 78svh); }
+  .going .view { position: sticky; top: 0; display: block; height: 100svh; padding: 0; overflow: hidden; background: #000; }
+  .going figure { position: absolute; inset: 0; overflow: hidden; will-change: clip-path; }
+  .going img { width: 100%; height: 100%; max-width: none; object-fit: cover; will-change: transform; }
+  .going figure::after { content: ''; position: absolute; inset: 40% 0 0; background: linear-gradient(transparent, rgb(0 0 0 / .78)); }
+  .going figcaption { position: absolute; z-index: 1; left: var(--gutter); right: var(--gutter); bottom: clamp(4.5rem, 10svh, 7rem); margin: 0; }
+  .going figcaption b { font-size: clamp(2.6rem, 6.4vw, 6rem); letter-spacing: -.03em; line-height: 1; }
+  .going figcaption span { margin-top: .9rem; color: var(--paper); font-size: clamp(1.05rem, 1.4vw, 1.25rem); line-height: 1.45; }
+  .going .count { position: absolute; z-index: 2; left: var(--gutter); bottom: 2.2rem; display: flex; gap: .5rem; }
+  .count i { width: 2.2rem; height: 2px; background: linear-gradient(var(--obsidian) 0 0) left / calc(var(--full, 0) * 100%) 100% no-repeat, rgb(255 255 255 / .3); }
+  .going .past { position: absolute; z-index: 2; right: var(--gutter); bottom: 1.1rem; display: inline-flex; align-items: center; min-height: 2.75rem; color: #d5d6d1; }
+
+  .strip { display: flex; gap: clamp(1rem, 2vw, 2rem); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-inline: var(--gutter); padding: clamp(3rem, 7vw, 6rem) var(--gutter) 1.4rem; scrollbar-width: thin; scrollbar-color: #55574f #000; }
+  .strip figure { flex: 0 0 min(40rem, 84vw); scroll-snap-align: start; }
+  .strip img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .strip figcaption { margin-top: .7rem; color: var(--ash); }
+  @media (max-width: 40rem) { .view { grid-template-columns: 1fr; } .count i { width: 1.4rem; } }
+</style>

@@ -4,7 +4,7 @@ const monadc = { repo: 'laluxx/monadc', commit: '63989c135b3000f54add97459975be0
 const glemax = { repo: 'laluxx/glemax', commit: '1c82127deb5a85ba6423ee56641496e0abbfdbef' };
 
 // XOS: the declaration shown on the page, and the editions compiled from it.
-export const xos = { repo: 'laluxx/xos', commit: 'd73b9cbe04f250bee08491c662eec8ec5f4cbca8' };
+export const xos = { repo: 'laluxx/xos', commit: '057f5421cdc8e958de66591ee137e0c276f1c3d9' };
 
 const vec = 'core/prelude/Data/Vec.mon';
 const deduction = 'core/Logic/Derivation/NaturalDeduction.mon';

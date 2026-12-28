@@ -30,6 +30,15 @@ const acts = {
   notation: () => { $('monad').scrollIntoView(); document.querySelector('.notation button').click(); },
   exhibit: (id) => { const tab = $(`tab-${id}`); tab.click(); tab.scrollIntoView({ block: 'center' }); },
   strike: (index) => { $('sound').querySelector('.play').scrollIntoView({ block: 'center' }); dispatchEvent(new CustomEvent('strike', { detail: index })); },
+  // The piece may still be loading when it is asked for.
+  press: (which) => {
+    const button = document.querySelector(which), piece = button.closest('.piece, .infer');
+    piece.scrollIntoView();
+    const ready = () => piece.matches('.ready, .unlit') || piece.querySelector('canvas[data-ready]');
+    let tries = 60;
+    const press = () => { if (ready()) button.click(); else if (tries--) setTimeout(press, 100); };
+    press();
+  },
   copy: async () => {
     const id = sections[current()]?.id;
     await navigator.clipboard.writeText(location.href.split('#')[0] + (id ? `#${id}` : ''));

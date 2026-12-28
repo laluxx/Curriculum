@@ -1,0 +1,37 @@
+---
+import { source } from '../data/engine.js';
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<section id="water" class="piece obsidian water" aria-labelledby="water-title">
+  <div class="head">
+    <h2 id="water-title">Water</h2>
+    <div>
+      <p>A pool in the engine is the sum of its own standing waves, 32,768 of them here. Each turns at the rate that gravity, surface tension and depth give it, so long waves run ahead of short ones, as they do outside.</p>
+      <p>This is that pool, and the voice of its drops: the engine’s own C, compiled to 21 KB of WebAssembly. Touch the water, or draw through it.</p>
+    </div>
+  </div>
+  <div class="play">
+    <canvas role="img" aria-label="Black water under warm hanging lamps, with three balls afloat. Every touch sends out rings that bend the reflections."></canvas>
+    <img class="still-frame" src={`${base}img/rooms/lamps.webp`} width="1600" height="900" loading="lazy" decoding="async" alt="The room it is taken from: warm lamps hanging over black water." />
+  </div>
+  <div class="desk">
+    <button type="button" data-stone>Drop a stone</button>
+    <label class="range"><span>Size <output data-across>12 cm</output></span><input type="range" data-size min="0.03" max="0.36" step="0.01" value="0.12" /></label>
+    <button type="button" data-rain aria-pressed="false">Let it rain</button>
+    <label class="range"><span>Sound</span><input type="range" data-loud min="0" max="1" step="0.01" value="0.7" /></label>
+  </div>
+  <p class="report" role="status">Every ring you see is computed, not painted.</p>
+  <p class="code"><a href={source('src/physics/pool.c')}>The pool, in C</a><a href={source('src/audio/liquid.c')}>The sound of it, in C</a></p>
+</section>
+<script>
+  import { near } from '../scripts/gl.js';
+  const root = document.querySelector('#water');
+  near(root, () => import('../scripts/water.js').then(({ mount }) => mount(root)).catch((error) => { console.info('The water stays a picture:', error.message); root.classList.add('unlit'); }));
+</script>
+<style>
+  .play { height: clamp(28rem, 84svh, 60rem); }
+  canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: pointer; }
+  output { display: inline-block; min-width: 3.4em; color: var(--paper); font-variant-numeric: tabular-nums; }
+  [aria-pressed='true'] { background: var(--accent); border-color: var(--accent) !important; color: #000; }
+  @media (max-width: 40rem) { .play { height: 64svh; } }
+</style>
